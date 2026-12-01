@@ -68,7 +68,7 @@ from being displayed or included in the command itself.
 
 `NOMAD_PAT` is the example variable used explicitly by the `requests` and
 `curl` commands below. Other clients may expect a specific variable; for
-example, `ArchiveQuery` reads `NOMAD_CLIENT_ACCESS_TOKEN`. See
+example, `ArchiveQuery` reads `NOMAD__CLIENT__ACCESS_TOKEN`. See
 [How-to guides > ... > Access processed data > Access non-public entries](./archive_query.md#access-non-public-entries).
 
 For a NOMAD Oasis, obtain its base URL from its API dashboard instead of replacing

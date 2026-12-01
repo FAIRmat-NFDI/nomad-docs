@@ -4,9 +4,9 @@ Many aspects of NOMAD and its operation can be modified through configuration. M
 
 ## Configuration sources
 
-Configuration items get their value based on a hierarchy of sources. The sources are applied in the following order of precedence, where later sources override earlier ones (see [merging rules](#merging-rules) below):
+Configuration sources are listed from highest to lowest priority (see [merging rules](#merging-rules) below):
 
-1. **Environment Variables:** A variable like `NOMAD_SERVICES_API_HOST`. These have the highest priority and will override all other settings. NOMAD services will inspect the environment for any variables starting with `NOMAD_`. The rest of the name is interpreted as a configuration item, where sections and attributes are concatenated with a `_`. For example, the environment variable `NOMAD_SERVICES_API_HOST` will set the value for the `api_host` attribute in the `services` section.
+1. **Environment Variables:** Override settings from configuration files and defaults. See [setting configuration through environment variables](#setting-configuration-through-environment-variables).
 
 2. **Command-Line Configuration Files:** The configuration files to read are selected in one of the following three ways, listed from highest to lowest precedence. Only the first one that applies is used: the files named by the others are not read at all, and they are not merged underneath. This follows the same design as `docker compose`, where `-f` overrides the `COMPOSE_FILE` environment variable and no implicit `docker-compose.yml` is read.
 
@@ -33,6 +33,24 @@ Configuration items get their value based on a hierarchy of sources. The sources
     Whichever of the three applies, if it names several files they are merged in order, with later files overriding earlier ones. A file that is named but does not exist produces a warning and is skipped; a missing default `nomad.yaml` is not reported, since running without one is normal.
 
 3. **Built-in Defaults:** The default values hard-coded in the NOMAD source code. These have the lowest priority. These default values can be found from the `nomad/config/defaults.yaml` file in the source code.
+
+## Setting configuration through environment variables
+
+Start the variable name with `NOMAD__` and separate each level of the configuration path with a double underscore (`__`). Keep single underscores that are part of a key name. For example:
+
+```bash
+# services.api_host
+export NOMAD__SERVICES__API_HOST=oasis.example.org
+
+# temporal.processing_timeouts.process_upload_timeout (seconds)
+export NOMAD__TEMPORAL__PROCESSING_TIMEOUTS__PROCESS_UPLOAD_TIMEOUT=9000
+```
+
+NOMAD converts uppercase path segments to lowercase. For case-sensitive map keys below the top-level section, keep the original spelling (for example, `Custom`). To set an entirely uppercase map key, use a JSON object as the environment variable value or set the key in YAML.
+
+Names with the `NOMAD_` prefix are supported for compatibility. When two names target the same setting, an explicit double-underscore path takes precedence over a legacy single-underscore name. If both prefixes specify the same explicit path, `NOMAD__` takes precedence. More specific explicit paths override values from their parents.
+
+`NOMAD_CONFIG` is a separate variable for selecting configuration files; its name is unchanged.
 
 ## Merging Rules
 

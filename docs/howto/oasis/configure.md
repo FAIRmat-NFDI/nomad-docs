@@ -60,7 +60,8 @@ The app and workers read `nomad.yaml`. Start with the template's
 - The template uses `services.api_base_path: /backend`; the GUI is served at `/`.
   Changing this prefix also requires corresponding proxy and NORTH changes.
 - `mongo.db_name` and `elastic.entries_index` select the database and search index.
-- Keep Temporal enabled and use the Compose-provided `NOMAD_TEMPORAL_HOST` setting.
+- Keep Temporal enabled and use the `temporal.host` setting supplied by Compose.
+  If you define the override yourself, use `NOMAD__TEMPORAL__HOST`.
 - Configure the separate NORTH service through `.env.north` and its Compose
   environment, including `OAUTH_CALLBACK_URL`. Follow the template instructions for
   matching the NORTH service API tokens and generating secrets.
@@ -582,11 +583,13 @@ keycloak:
 be reachable from users' browsers. Include any path prefix your Keycloak server
 actually uses; modern Keycloak deployments do not use `/auth` by default.
 
-Supply the realm-management user's password through `NOMAD_KEYCLOAK_PASSWORD` in
+Supply the realm-management user's password through `NOMAD__KEYCLOAK__PASSWORD` in
 `.env` rather than committing it to your repository. Ensure this environment file
-is passed to the app and worker services. Set `NOMAD_KEYCLOAK_CLIENT_SECRET` as well
-if your client requires a secret. Rebuild the image or enable the local
-`nomad.yaml` mount as described above, then recreate affected services.
+is passed to the app and worker services. Set `NOMAD__KEYCLOAK__CLIENT_SECRET` as well
+if your client requires a secret. For the naming rules and legacy syntax, see
+[setting configuration through environment variables](../../reference/config.md#setting-configuration-through-environment-variables).
+Rebuild the image or enable the local `nomad.yaml` mount as described above, then
+recreate affected services.
 
 #### Configure NORTH
 
