@@ -4373,17 +4373,18 @@ account. Selecting a scope does not grant additional access.</p>
 </tr>
 </tbody>
 </table>
-<p>The corresponding environment variables are:</p>
+<p>Set the client configuration through these environment variables:</p>
 <ul>
-<li><code>NOMAD_CLIENT_URL</code> for the API base URL, such as
+<li><code>NOMAD__CLIENT__URL</code> for <code>client.url</code>, the API base URL, such as
   <code>https://nomad-lab.eu/develop/backend/api</code>.</li>
-<li><code>NOMAD_CLIENT_ACCESS_TOKEN</code> for a bearer token, including a personal access
-  token.</li>
+<li><code>NOMAD__CLIENT__ACCESS_TOKEN</code> for <code>client.access_token</code>, a bearer token that
+  can be a personal access token.</li>
 </ul>
-<p>An explicit <code>url</code> overrides <code>NOMAD_CLIENT_URL</code>. <code>ArchiveQuery</code> reads the token
-from the client configuration populated by <code>NOMAD_CLIENT_ACCESS_TOKEN</code>.
-Password-based credentials are instead supplied through the <code>username</code> and
-<code>password</code> constructor arguments.</p>
+<p>An explicit <code>url</code> overrides the configured URL. <code>ArchiveQuery</code> reads the bearer
+token from the client configuration. Supply password-based credentials through
+the <code>username</code> and <code>password</code> constructor arguments instead.</p>
+<p>See <a href="config.html#setting-configuration-through-environment-variables">setting configuration through environment variables</a>
+for the naming rules and legacy syntax.</p>
 <h2 id="request-and-batching-controls">Request and batching controls<a class="headerlink" href="#request-and-batching-controls" title="Permanent link">¶</a></h2>
 <table>
 <thead>
