@@ -23,7 +23,7 @@ API base URL before starting Python. For example, to test against the NOMAD
 develop deployment:
 
 ```sh
-export NOMAD_CLIENT_URL="https://nomad-lab.eu/develop/backend/api"
+export NOMAD__CLIENT__URL="https://nomad-lab.eu/develop/backend/api"
 ```
 
 ## Search and select archive data
@@ -190,11 +190,11 @@ is already running, including in a Jupyter notebook. They do not require
 
 Create a personal access token as described in
 [How-to guides > ... > Authenticate programmatically > Create a PAT](./auth.md#create-a-pat)
-and set the `NOMAD_CLIENT_ACCESS_TOKEN` environment variable before starting
+and set the `NOMAD__CLIENT__ACCESS_TOKEN` environment variable before starting
 Python:
 
 ```sh
-export NOMAD_CLIENT_ACCESS_TOKEN="<personal-access-token>"
+export NOMAD__CLIENT__ACCESS_TOKEN="<personal-access-token>"
 ```
 
 Do not put access tokens directly in source files. For each query, choose an
