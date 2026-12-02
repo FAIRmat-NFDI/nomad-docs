@@ -61,17 +61,19 @@ account. Selecting a scope does not grant additional access.
 | `password` | `None` | Password used with `username`. |
 | `from_api` | `False` | With username/password authentication, obtain the token from the NOMAD API instead of contacting Keycloak directly. This fallback is mainly useful when Keycloak cannot be reached or configured. |
 
-The corresponding environment variables are:
+Set the client configuration through these environment variables:
 
-- `NOMAD_CLIENT_URL` for the API base URL, such as
+- `NOMAD__CLIENT__URL` for `client.url`, the API base URL, such as
   `https://nomad-lab.eu/develop/backend/api`.
-- `NOMAD_CLIENT_ACCESS_TOKEN` for a bearer token, including a personal access
-  token.
+- `NOMAD__CLIENT__ACCESS_TOKEN` for `client.access_token`, a bearer token that
+  can be a personal access token.
 
-An explicit `url` overrides `NOMAD_CLIENT_URL`. `ArchiveQuery` reads the token
-from the client configuration populated by `NOMAD_CLIENT_ACCESS_TOKEN`.
-Password-based credentials are instead supplied through the `username` and
-`password` constructor arguments.
+An explicit `url` overrides the configured URL. `ArchiveQuery` reads the bearer
+token from the client configuration. Supply password-based credentials through
+the `username` and `password` constructor arguments instead.
+
+See [setting configuration through environment variables](config.md#setting-configuration-through-environment-variables)
+for the naming rules and legacy syntax.
 
 ## Request and batching controls
 
