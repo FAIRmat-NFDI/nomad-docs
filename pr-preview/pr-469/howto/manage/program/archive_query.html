@@ -4248,7 +4248,7 @@ Python dependencies, use
 the client connects to NOMAD Central. To use another NOMAD deployment, set its
 API base URL before starting Python. For example, to test against the NOMAD
 develop deployment:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NOMAD_CLIENT_URL</span><span class="o">=</span><span class="s2">"https://nomad-lab.eu/develop/backend/api"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NOMAD__CLIENT__URL</span><span class="o">=</span><span class="s2">"https://nomad-lab.eu/develop/backend/api"</span>
 </code></pre></div>
 <h2 id="search-and-select-archive-data">Search and select archive data<a class="headerlink" href="#search-and-select-archive-data" title="Permanent link">¶</a></h2>
 <p>An <code>ArchiveQuery</code> combines two selections:</p>
@@ -4382,9 +4382,9 @@ is already running, including in a Jupyter notebook. They do not require
 <h2 id="access-non-public-entries">Access non-public entries<a class="headerlink" href="#access-non-public-entries" title="Permanent link">¶</a></h2>
 <p>Create a personal access token as described in
 <a href="auth.html#create-a-pat">How-to guides &gt; ... &gt; Authenticate programmatically &gt; Create a PAT</a>
-and set the <code>NOMAD_CLIENT_ACCESS_TOKEN</code> environment variable before starting
+and set the <code>NOMAD__CLIENT__ACCESS_TOKEN</code> environment variable before starting
 Python:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NOMAD_CLIENT_ACCESS_TOKEN</span><span class="o">=</span><span class="s2">"&lt;personal-access-token&gt;"</span>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NOMAD__CLIENT__ACCESS_TOKEN</span><span class="o">=</span><span class="s2">"&lt;personal-access-token&gt;"</span>
 </code></pre></div>
 <p>Do not put access tokens directly in source files. For each query, choose an
 ownership scope that includes the non-public entries you need, such as
