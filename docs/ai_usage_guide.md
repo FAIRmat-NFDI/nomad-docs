@@ -20,7 +20,7 @@ For substantial revisions, agree on a concrete outline and which details to pres
 - **Anchor technical drafts in evidence.** Give the agent relevant code,
     API or configuration definitions, and working examples for the documented
     version and deployment. Ask it to identify missing evidence and
-    assumptions rather than fill gaps with plausible commands or behavior.
+    assumptions.
 - **Ask for a consistency check.** Ask the agent to check terminology,
     structure, links, and formatting against the writing guide and related
     pages. Have it flag differences before changing them: some are intentional,
