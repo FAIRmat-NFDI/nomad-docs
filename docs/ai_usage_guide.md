@@ -4,7 +4,7 @@ AI assistance is welcome when used with care and according to the best
 practices below. AI agents can help keep documentation consistent with our
 style and design principles, suggest page outlines, and draft technical
 content from reliable sources. The same quality and review expectations apply
-however a contribution is written.
+regardless of how a contribution is written.
 
 ## Get useful, reviewable results
 
