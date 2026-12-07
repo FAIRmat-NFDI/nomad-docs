@@ -2,6 +2,8 @@
 
 This is a guide for best practices when contributing to the NOMAD documentation. Our goal is to make the documentation consistent, clear, and easy to navigate for all users.
 
+For guidance on AI-assisted drafting and review, see the [AI usage guide](ai_usage_guide.md).
+
 ## Philosophy: Diátaxis
 
 The NOMAD Docs follow the [Diátaxis framework](https://diataxis.fr/){:target="_blank" rel="noopener"} for technical documentation. This framework organizes content into four distinct types, each serving a different user need:
