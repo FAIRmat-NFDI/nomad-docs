@@ -10,13 +10,11 @@ regardless of how a contribution is written.
 
 Good results need project-specific context, not just a request to write about
 a feature. Give a detailed description of the intended reader, scope, and outcome.
+Point the agent to relevant documentation, source repositories, related
+plugins, and representative entries on NOMAD Central. Explain how these
+resources relate to the task and mention any examples known to be outdated.
 For substantial revisions, agree on a concrete outline and which details to preserve, while specifying to work in manageable sub-tasks with intermittent human reviews.
 
-- **Check the context the agent has loaded.** Repository-aware agents may load
-    `AGENTS.md` automatically; it already directs agents to the
-    [writing guide](writing_guide.md). Confirm the applicable guidance is being
-    used. Provide task-specific
-    navigation, related pages, and known exceptions.
 - **Protect sensitive information.** Leave credentials out of prompts and
     check that personal, confidential, or unpublished material is appropriate
     to share with the agent you are using.
@@ -25,7 +23,7 @@ For substantial revisions, agree on a concrete outline and which details to pres
     version and deployment. Ask it to identify missing evidence and
     assumptions.
 - **Ask for a consistency check.** Ask the agent to compare the draft with the
-    writing guide and related pages for terminology, structure, links, and
+    [writing guide](writing_guide.md) and related pages for terminology, structure, links, and
     formatting. Request a list of inconsistencies and suggested fixes,
     including any outdated conventions in the existing pages.
 - **Request a content-change report.** For substantial revisions, ask for a
