@@ -9,7 +9,7 @@ regardless of how a contribution is written.
 ## Get useful, reviewable results
 
 Good results need project-specific context, not just a request to write about
-a feature. Give a brief describing the reader, intended outcome, scope, and
+a feature. Give a detailed description of the intended reader, scope, and outcome.
 details to preserve. For substantial revisions, agree on an outline and work
 
 - **Check the context the agent has loaded.** Repository-aware agents may load
