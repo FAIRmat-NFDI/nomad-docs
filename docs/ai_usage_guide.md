@@ -10,7 +10,7 @@ regardless of how a contribution is written.
 
 Good results need project-specific context, not just a request to write about
 a feature. Give a detailed description of the intended reader, scope, and outcome.
-details to preserve. For substantial revisions, agree on an outline and work
+For substantial revisions, agree on a concrete outline and which details to preserve, while specifying to work in manageable sub-tasks with intermittent human reviews.
 
 - **Check the context the agent has loaded.** Repository-aware agents may load
     `AGENTS.md` automatically; it already directs agents to the
