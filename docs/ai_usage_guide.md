@@ -15,7 +15,7 @@ For substantial revisions, agree on a concrete outline and which details to pres
 - **Check the context the agent has loaded.** Repository-aware agents may load
     `AGENTS.md` automatically; it already directs agents to the
     [writing guide](writing_guide.md). Confirm the applicable guidance is being
-    used rather than repeating it in every prompt. Provide task-specific
+    used. Provide task-specific
     navigation, related pages, and known exceptions.
 - **Anchor technical drafts in evidence.** Give the agent relevant code,
     API or configuration definitions, and working examples for the documented
