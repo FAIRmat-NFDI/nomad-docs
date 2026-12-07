@@ -20,9 +20,10 @@ When contributing, please check the <a href="https://github.com/FAIRmat-NFDI/nom
 
 ### AI usage guide
 
-AI assistance is welcome. See the [AI usage guide](docs/ai_usage_guide.md)
-for practical tips on providing context, checking generated content, and
-reviewing your own changes before asking others for review.
+AI assistance is welcome when used with care and according to the best
+practices in the [AI usage guide](docs/ai_usage_guide.md). The guide covers
+providing context, checking generated content, and reviewing your own changes
+before asking others for review.
 
 ---
 
