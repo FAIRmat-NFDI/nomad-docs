@@ -11,7 +11,6 @@ regardless of how a contribution is written.
 Good results need project-specific context, not just a request to write about
 a feature. Give a brief describing the reader, intended outcome, scope, and
 details to preserve. For substantial revisions, agree on an outline and work
-in manageable sections.
 
 - **Check the context the agent has loaded.** Repository-aware agents may load
     `AGENTS.md` automatically; it already directs agents to the
