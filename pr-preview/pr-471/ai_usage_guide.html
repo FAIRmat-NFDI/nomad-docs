@@ -3678,6 +3678,34 @@
   
   
     <li class="md-nav__item">
+      <a href="reference/built_in_eln_schemas.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Built-in ELN schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="reference/cli.html" class="md-nav__link">
         
   
@@ -3845,10 +3873,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#give-useful-context-and-direction" class="md-nav__link">
+  <a href="#get-useful-reviewable-results" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Give useful context and direction
+        Get useful, reviewable results
       
     </span>
   </a>
@@ -3892,59 +3920,58 @@
 
 
 <h1 id="ai-usage-guide">AI usage guide<a class="headerlink" href="#ai-usage-guide" title="Permanent link">¶</a></h1>
-<p>We encourage using AI to help keep the documentation clear, consistent, and
-aligned with our style and design principles. Depending on the task, AI can
-help identify inconsistencies, suggest a page outline, draft technical content
-from supplied sources, or improve wording. Using AI is optional; the same
-quality and review expectations apply however a contribution is written.</p>
-<h2 id="give-useful-context-and-direction">Give useful context and direction<a class="headerlink" href="#give-useful-context-and-direction" title="Permanent link">¶</a></h2>
-<p>Good results usually need substantial project-specific context and clear
-direction. A general request to write about a feature is unlikely to capture
-the intended reader, current behavior, or the boundaries of a useful page.</p>
+<p>AI assistance is welcome when used with care and according to the best
+practices below. It can help keep documentation consistent with our style and
+design principles, suggest page outlines, and draft technical content from
+reliable sources. The same quality and review expectations apply however a
+contribution is written.</p>
+<h2 id="get-useful-reviewable-results">Get useful, reviewable results<a class="headerlink" href="#get-useful-reviewable-results" title="Permanent link">¶</a></h2>
+<p>Good results need project-specific context, not just a request to write about
+a feature. Give a brief describing the reader, intended outcome, scope, and
+details to preserve. For substantial revisions, agree on an outline and work
+in manageable sections.</p>
 <ul>
-<li><strong>Describe the reader and goal.</strong> Explain who the page is for, what they
-    already know, and what they should be able to do or understand afterward.
-    Identify the page's main Diátaxis purpose without forcing useful supporting
-    content into separate pages.</li>
-<li><strong>Provide the documentation context.</strong> Ask the tool to read the repository's
-    <code>AGENTS.md</code>, the <a href="writing_guide.html">writing guide</a>, the relevant navigation,
-    and related pages. Supply the relevant text if the tool cannot access those
-    files. Point out existing patterns worth following and known
-    inconsistencies it should not copy.</li>
-<li><strong>Supply technical evidence.</strong> Include relevant implementation, API or
-    configuration definitions, working examples, and expected output. Specify
-    the software version and any deployment or plugin assumptions. Ask the
-    tool to flag missing information rather than invent behavior, commands,
-    links, or results.</li>
-<li><strong>Work in manageable steps.</strong> For a new or substantially revised page,
-    consider agreeing on an outline before drafting individual sections. State
-    what belongs in scope, what should remain unchanged, and which details or
-    caveats must be preserved.</li>
-<li><strong>Iterate with specific feedback.</strong> Correct technical misunderstandings and
-    explain why an organization or wording choice does not work. Ask for a
-    focused consistency pass against the writing guide and related pages,
-    rather than accepting a broad rewrite just because it sounds polished.</li>
+<li><strong>Check the context the tool has loaded.</strong> Repository-aware tools may load
+    <code>AGENTS.md</code> automatically; it already directs agents to the
+    <a href="writing_guide.html">writing guide</a>. Confirm the applicable guidance is being
+    used rather than repeating it in every prompt. Provide task-specific
+    navigation, related pages, and known exceptions; supply the text when a
+    tool cannot access the repository.</li>
+<li><strong>Anchor technical drafts in evidence.</strong> Supply relevant implementation,
+    API or configuration definitions, and working examples for the documented
+    version and deployment. Ask the tool to identify missing evidence and
+    assumptions rather than fill gaps with plausible commands or behavior.</li>
+<li><strong>Request a focused consistency pass.</strong> Ask the tool to compare the draft
+    with the writing guide and relevant existing pages for terminology,
+    organization, links, and style. Ask it to distinguish useful local
+    differences from inconsistencies, rather than copying outdated patterns or
+    rewriting everything for uniformity.</li>
+<li><strong>Request a content-change report.</strong> For substantial revisions, ask for a
+    concise overview of additions, moves, and deletions, with source and
+    destination pages or headings. Include the reasons for removals and any
+    changes to technical claims or caveats. Use this overview to check
+    information retention against the actual diff; the report is not a
+    substitute for reading the changes.</li>
+<li><strong>Delegate checks, but verify their context.</strong> AI can check links, run
+    commands, and test examples. Confirm that the software version, deployment
+    configuration, enabled plugins, authentication, and example data match the
+    documented scenario. Ask for the commands run, relevant environment,
+    results, and anything not verified. Passing a build or a test in a different
+    setup does not establish that the documented workflow works.</li>
 </ul>
-<p>Be mindful of what you share with an AI tool: leave out credentials and check
-that personal, confidential, or unpublished material is appropriate to share
-with the tool you are using.</p>
 <h2 id="be-the-first-reviewer">Be the first reviewer<a class="headerlink" href="#be-the-first-reviewer" title="Permanent link">¶</a></h2>
-<p>You remain responsible for all content you submit, including anything
-generated or modified by AI. <strong>Before asking others for review, read every
-line of the proposed documentation changes yourself</strong>, including code examples
-and changes outside the main page. Check the diff for unintended deletions or
-changes in meaning. You should understand the content and be able to explain
-the technical claims and organizational choices in your own words.</p>
-<p>Verify claims against the implementation or another authoritative source,
-check links, and try the documented commands or examples where practical.
-Inspect rendered pages when their structure or presentation changes. Follow
-the validation guidance in <a href="https://github.com/FAIRmat-NFDI/nomad-docs/blob/develop/README.md#automated-tests" rel="noopener" target="_blank">NOMAD documentation &gt; README &gt; Automated tests</a>,
-and tell reviewers about anything you could not verify or still need help resolving.
-Fluent prose, plausible code, and passing automated checks do not by themselves
-establish that the documentation is correct or useful.</p>
-<p>AI can help with this first review, but it does not replace your judgment or
-the project's human review process. Use it to prepare a contribution you can
-stand behind, not to pass an unchecked draft on to other reviewers.</p>
+<p>You remain responsible for all content you submit. <strong>Before asking others for
+review, read every line of every changed file yourself</strong>, including code
+examples and supporting material. Check for unintended deletions or changes
+in meaning, and be able to explain the technical claims and organizational
+choices in your own words.</p>
+<p>Inspect rendered pages when structure or presentation changes, and tell
+reviewers about unresolved questions or validation limits. See
+<a href="https://github.com/FAIRmat-NFDI/nomad-docs/blob/develop/README.md#automated-tests" rel="noopener" target="_blank">NOMAD documentation &gt; README &gt; Automated tests</a>
+for the repository's checks. AI-assisted review supports, but does not replace,
+your judgment or the project's human review process.</p>
+<p>Leave credentials out of prompts and check that personal, confidential, or
+unpublished material is appropriate to share with the tool you are using.</p>
 
 
 
