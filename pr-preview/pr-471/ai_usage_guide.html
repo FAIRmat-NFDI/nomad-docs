@@ -3921,38 +3921,36 @@
 
 <h1 id="ai-usage-guide">AI usage guide<a class="headerlink" href="#ai-usage-guide" title="Permanent link">¶</a></h1>
 <p>AI assistance is welcome when used with care and according to the best
-practices below. It can help keep documentation consistent with our style and
-design principles, suggest page outlines, and draft technical content from
-reliable sources. The same quality and review expectations apply however a
-contribution is written.</p>
+practices below. AI agents can help keep documentation consistent with our
+style and design principles, suggest page outlines, and draft technical
+content from reliable sources. The same quality and review expectations apply
+however a contribution is written.</p>
 <h2 id="get-useful-reviewable-results">Get useful, reviewable results<a class="headerlink" href="#get-useful-reviewable-results" title="Permanent link">¶</a></h2>
 <p>Good results need project-specific context, not just a request to write about
 a feature. Give a brief describing the reader, intended outcome, scope, and
 details to preserve. For substantial revisions, agree on an outline and work
 in manageable sections.</p>
 <ul>
-<li><strong>Check the context the tool has loaded.</strong> Repository-aware tools may load
+<li><strong>Check the context the agent has loaded.</strong> Repository-aware agents may load
     <code>AGENTS.md</code> automatically; it already directs agents to the
     <a href="writing_guide.html">writing guide</a>. Confirm the applicable guidance is being
     used rather than repeating it in every prompt. Provide task-specific
-    navigation, related pages, and known exceptions; supply the text when a
-    tool cannot access the repository.</li>
-<li><strong>Anchor technical drafts in evidence.</strong> Supply relevant implementation,
+    navigation, related pages, and known exceptions.</li>
+<li><strong>Anchor technical drafts in evidence.</strong> Give the agent relevant code,
     API or configuration definitions, and working examples for the documented
-    version and deployment. Ask the tool to identify missing evidence and
+    version and deployment. Ask it to identify missing evidence and
     assumptions rather than fill gaps with plausible commands or behavior.</li>
-<li><strong>Request a focused consistency pass.</strong> Ask the tool to compare the draft
-    with the writing guide and relevant existing pages for terminology,
-    organization, links, and style. Ask it to distinguish useful local
-    differences from inconsistencies, rather than copying outdated patterns or
-    rewriting everything for uniformity.</li>
+<li><strong>Ask for a consistency check.</strong> Ask the agent to check terminology,
+    structure, links, and formatting against the writing guide and related
+    pages. Have it flag differences before changing them: some are intentional,
+    while others come from outdated documentation.</li>
 <li><strong>Request a content-change report.</strong> For substantial revisions, ask for a
     concise overview of additions, moves, and deletions, with source and
     destination pages or headings. Include the reasons for removals and any
     changes to technical claims or caveats. Use this overview to check
     information retention against the actual diff; the report is not a
     substitute for reading the changes.</li>
-<li><strong>Delegate checks, but verify their context.</strong> AI can check links, run
+<li><strong>Delegate checks, but verify their context.</strong> The agent can check links, run
     commands, and test examples. Confirm that the software version, deployment
     configuration, enabled plugins, authentication, and example data match the
     documented scenario. Ask for the commands run, relevant environment,
@@ -3971,7 +3969,7 @@ reviewers about unresolved questions or validation limits. See
 for the repository's checks. AI-assisted review supports, but does not replace,
 your judgment or the project's human review process.</p>
 <p>Leave credentials out of prompts and check that personal, confidential, or
-unpublished material is appropriate to share with the tool you are using.</p>
+unpublished material is appropriate to share with the agent you are using.</p>
 
 
 
