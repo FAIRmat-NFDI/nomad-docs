@@ -1,0 +1,162 @@
+name: Release
+
+# Pushing a vX.Y.Z tag on main releases the documentation:
+#   verify  -> the tag is a release tag on main, pyproject.toml has version X.Y.Z
+#              and pins nomad-lab==X.Y.Z, and uv.lock is up to date
+#   build   -> builds the nomad-docs package
+#   pypi    -> uploads it to PyPI (trusted publishing, environment "pypi")
+#   docs    -> deploys the versioned docs to gh-pages (deploy-docs.yml)
+#   release -> creates the GitHub release vX.Y.Z, once everything is published
+# Every job can be re-run: existing PyPI files and an existing release are skipped,
+# the docs are deployed again.
+on:
+  push:
+    tags:
+      - 'v[0-9]+.[0-9]+.[0-9]+'
+
+env:
+  UV_VERSION: 0.7
+  PYTHON_VERSION: 3.12
+
+permissions: {}
+
+jobs:
+  verify:
+    name: Verify tag
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+
+      - name: Check that the tag is a vX.Y.Z tag on main
+        run: |
+          if [[ ! "$GITHUB_REF_NAME" =~ ^v[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
+            echo "::error::$GITHUB_REF_NAME is not a vX.Y.Z release tag"
+            exit 1
+          fi
+          if ! git merge-base --is-ancestor "$GITHUB_SHA" origin/main; then
+            echo "::error::Tag $GITHUB_REF_NAME points to a commit that is not on main"
+            exit 1
+          fi
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - uses: actions/setup-python@v7
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Check the version and the nomad-lab pin
+        shell: python
+        run: |
+          import os, re, sys, tomllib
+
+          version = os.environ["GITHUB_REF_NAME"].removeprefix("v")
+          project = tomllib.load(open("pyproject.toml", "rb"))["project"]
+          errors = []
+          if project["version"] != version:
+              errors.append(f"pyproject.toml has version {project['version']}, expected {version}")
+          pins = [
+              r for r in project["dependencies"]
+              if re.match(r"\s*nomad-lab\s*(\[|=|<|>|!|~|;|$)", r)
+          ]
+          if not pins:
+              errors.append("pyproject.toml does not require nomad-lab")
+          for requirement in pins:
+              if not requirement.replace(" ", "").endswith(f"=={version}"):
+                  errors.append(f"pyproject.toml requires '{requirement}', expected =={version}")
+          for error in errors:
+              print(f"::error file=pyproject.toml::{error}")
+          sys.exit(1 if errors else 0)
+
+      - name: Check that uv.lock is up to date
+        run: uv lock --check
+
+  build:
+    name: Build package
+    needs: verify
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+    steps:
+      - name: Checkout Repository
+        uses: actions/checkout@v7
+
+      - name: Install uv
+        uses: astral-sh/setup-uv@v7
+        with:
+          version: ${{ env.UV_VERSION }}
+
+      - name: Build
+        run: uv build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+  # Must stay in this file: PyPI's trusted publisher for nomad-docs names this
+  # workflow (release.yml) and the environment "pypi". PyPI does not accept the
+  # upload from a reusable workflow.
+  pypi:
+    name: Publish to PyPI
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: pypi
+      url: https://pypi.org/project/nomad-docs/${{ steps.version.outputs.version }}/
+    permissions:
+      id-token: write  # trusted publishing
+    steps:
+      - id: version
+        run: echo "version=${GITHUB_REF_NAME#v}" >> "$GITHUB_OUTPUT"
+
+      - uses: actions/download-artifact@v4
+        with:
+          name: dist
+          path: dist/
+
+      - name: Publish package distributions to PyPI
+        uses: pypa/gh-action-pypi-publish@release/v1
+        with:
+          skip-existing: true
+
+  docs:
+    name: Deploy docs
+    needs: verify
+    uses: ./.github/workflows/deploy-docs.yml
+    permissions:
+      contents: write  # deploy-docs.yml pushes to the gh-pages branch
+
+  release:
+    name: GitHub release
+    needs: [pypi, docs]
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Create the GitHub release
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.ref_name }}
+        run: |
+          if gh release view "$TAG" > /dev/null 2>&1; then
+            echo "Release $TAG already exists, nothing to do."
+            exit 0
+          fi
+          version="${TAG#v}"
+          {
+            echo "- Documentation: https://docs.nomad-lab.eu/"
+            echo "- PyPI: [nomad-docs ${version}](https://pypi.org/project/nomad-docs/${version}/)"
+            echo
+          } > notes.md
+          # The generated notes (merged PRs since the last release) are appended.
+          gh release create "$TAG" --verify-tag --title "$TAG" \
+            --notes-file notes.md --generate-notes

@@ -12,7 +12,21 @@ See the releases for different versions of the documentation (from v1.4.0 onward
 
 - For external contributions, please follow the [External Contribution Instructions](#external-contribution-instructions)
 
-- Any contributions that should end up in the next documentation release should target the `develop` branch. When a new version of the NOMAD software is released, the current state of the `develop` branch will be merged into `main` with a corresponding version tag: this way the documentation can be synced with NOMAD versions. **Note that you should not merge documentation for features that will not be included in the next release**: keep them in another branch.
+- Any contributions that should end up in the next documentation release should target the `develop` branch. The documentation is released together with each NOMAD version. A minor release ships the state of `develop`; a patch release (e.g. `v2.0.3`) starts from `main` and only includes the PRs labelled with its tag (`v2.0.3`), so label documentation fixes that should go into the next patch. **Note that you should not merge documentation for features that will not be included in the next release**: keep them in another branch.
+
+### Releases
+
+Releases are made by pushing a `vX.Y.Z` tag on `main`. This runs [release.yml](.github/workflows/release.yml), which:
+
+1. checks that the tag is on `main`, that `pyproject.toml` has version `X.Y.Z` and pins
+   `nomad-lab==X.Y.Z`, and that `uv.lock` is up to date;
+2. builds the `nomad-docs` package and uploads it to [PyPI](https://pypi.org/project/nomad-docs/);
+3. deploys the versioned docs to [docs.nomad-lab.eu](https://docs.nomad-lab.eu/) with
+   [deploy-docs.yml](.github/workflows/deploy-docs.yml), built with that `nomad-lab` release;
+4. creates the GitHub release `vX.Y.Z`.
+
+It is safe to re-run: files already on PyPI and an existing release are skipped, and the
+docs are deployed again.
 
 ### Writing Guide
 
