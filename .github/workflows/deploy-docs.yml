@@ -3,9 +3,11 @@ name: Deploy MkDocs Site
 on:
   push:
     branches: ["develop"]
-    # Only release tags (v1.4.3, v2.0.0); pre-releases such as v2.1.0rc1 are
-    # not deployed. scripts/docs_version.py enforces the same pattern.
-    tags: ["v[0-9]+.[0-9]+.[0-9]+"]
+  # Release tags (vX.Y.Z) are deployed by release.yml, which calls this
+  # workflow. A called workflow sees the caller's event and ref, so the steps
+  # below see the tag. Pre-releases such as v2.1.0rc1 are not deployed;
+  # scripts/docs_version.py enforces the same pattern.
+  workflow_call:
 
 env:
   UV_VERSION: 0.6
@@ -20,14 +22,14 @@ env:
   NOMAD_SERVICES_API_BASE_PATH: ${{ vars.NOMAD_SERVICES_API_BASE_PATH }}
   NOMAD_SERVICES_HTTPS: ${{ vars.NOMAD_SERVICES_HTTPS }}
 
-# develop/tag pushes all write to the gh-pages branch, so serialize them.
-concurrency:
-  group: deploy-docs
-  cancel-in-progress: false
-
 jobs:
   deploy:
     runs-on: ubuntu-latest
+    # develop and release deploys all write to the gh-pages branch, so serialize
+    # them. Set on the job so that it also applies when release.yml calls this.
+    concurrency:
+      group: deploy-docs
+      cancel-in-progress: false
     permissions:
       contents: write  # required to push the built site to the gh-pages branch
 
@@ -91,9 +93,11 @@ jobs:
           ALIAS: ${{ steps.docs-version.outputs.alias }}
           STABLE: ${{ steps.docs-version.outputs.stable }}
         run: |
+          # Build with the nomad-lab release that the docs are pinned to
+          # (release.yml checks that it matches the tag), not nomad-FAIR's HEAD.
           run_mike() {
             uv run \
-              --with 'nomad-lab[dev,infrastructure] @ https://gitlab.mpcdf.mpg.de/nomad-lab/nomad-FAIR.git' \
+              --with "nomad-lab[dev,infrastructure]==${GITHUB_REF_NAME#v}" \
               mike "$@"
           }
 
