@@ -16,8 +16,7 @@ See the releases for different versions of the documentation (from v1.4.0 onward
 
 ### Releases
 
-Releases are made by pushing a `vX.Y.Z` tag on `main` (normally done by the NOMAD
-release pipeline). This runs [release.yml](.github/workflows/release.yml), which:
+Releases are made by pushing a `vX.Y.Z` tag on `main`. This runs [release.yml](.github/workflows/release.yml), which:
 
 1. checks that the tag is on `main`, that `pyproject.toml` has version `X.Y.Z` and pins
    `nomad-lab==X.Y.Z`, and that `uv.lock` is up to date;
