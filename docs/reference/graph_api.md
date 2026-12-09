@@ -1,10 +1,16 @@
 # Graph API
 
-The Graph API accepts JSON selection trees at `POST /graph/query`, relative to
-the built-in API base URL. Public data can be queried anonymously. Personal
-access tokens require the `graph:read` scope; resource permissions still apply.
-See [Reference > REST API > API discovery and base URLs](api.md#api-discovery-and-base-urls)
-for deployment URLs and API discovery.
+The Graph API retrieves selected fields from related NOMAD resources in
+one request. This page describes the request syntax and returned data. For
+an introduction to how graph requests follow relationships, see
+{{ nav_link("explanation/graph_api.md", breadcrumb=True) }}.
+
+Send a JSON request to `POST /graph/query` relative to the built-in API
+base URL. Use
+[Reference > REST API > API discovery and base URLs](api.md#api-discovery-and-base-urls)
+to find the URL for your deployment. Public data can be queried anonymously.
+Personal access tokens require the `graph:read` scope; resource permissions
+still apply.
 
 This reference covers general-purpose graph retrieval. The implementation's
 [request configuration model](https://github.com/FAIRmat-NFDI/nomad/blob/develop/nomad/graph/model.py){:target="_blank" rel="noopener"}
@@ -14,8 +20,13 @@ can run different backend and schema versions.
 
 ## Request and response structure
 
-A request tree contains resource keys, IDs, field names, and `m_request`
-configuration objects. For example:
+A request tree contains resource keys, IDs, field names, and optional
+`m_request` configuration objects. To retrieve a known project's name and
+creation time, select those fields under `uploads/<project-id>`.
+
+`directive: plain` returns the selected data without following archive
+references. A `"*"` **value** is shorthand for that directive. These two
+fields use the equivalent forms:
 
 ```json
 {
@@ -28,9 +39,20 @@ configuration objects. For example:
 }
 ```
 
-`"*"` as a **value** is shorthand for plain retrieval. The corresponding
-response has the same `uploads/<project-id>` parent and the two field values.
-`"*"` as a **key** is a collection selector, described below.
+In the response, the field values appear under the same project ID:
+
+```json
+{
+  "uploads": {
+    "<project-id>": {
+      "upload_name": "Example project",
+      "upload_create_time": "2026-01-15T12:00:00Z"
+    }
+  }
+}
+```
+
+A `"*"` **key**, unlike a `"*"` value, selects records in a collection.
 
 Configuration beneath a node's `m_request` can retrieve fields implicitly;
 explicit child selections can override that configuration. For example,
@@ -187,11 +209,13 @@ A collection `"*"` key is not supported as an archive or definition field
 name. To retrieve an archive section's fields implicitly, use a plain
 `m_request`, optionally with `include` or `exclude`.
 
-Only one of `include` and `exclude` may be set in a configuration. Their glob
-patterns select immediate field names, not arbitrary descendant paths. After
-selecting a child container, the same name filter is not reapplied recursively
-to all its descendants. Put another filter on a deeper section to constrain
-that section's fields. Other inherited settings can be overridden by a child;
+Only one of `include` and `exclude` may be set in a configuration. For data
+fields, the glob patterns select immediate names, not arbitrary descendant
+paths. After selecting a child container, the same name filter is not
+reapplied recursively to all its descendants. Put another filter on a deeper
+section to constrain that section's fields.
+[Schema definitions](#schema-definitions) use different matching rules.
+Other inherited settings can be overridden by a child;
 `inherit_from_parent: false` starts that child's configuration from defaults.
 
 ## Archive selection and limits
@@ -260,9 +284,11 @@ can fetch further references and create a much larger response.
 
 ## Schema definitions
 
-Subsection names navigate an archive's section hierarchy. `m_def` retrieves
-the definition of the section where it is requested, not just the archive
-root. For example:
+Subsection names navigate an archive's section hierarchy. Use `m_def` to
+retrieve the definition of the selected section. Within `m_def`, you can
+also select related definitions. For example, `base_sections` lists the
+direct bases, while `all_base_sections` includes bases inherited through
+those sections.
 
 ```json
 {
@@ -270,7 +296,10 @@ root. For example:
     "<entry-id>": {
       "archive": {
         "data": {
-          "m_def": {"m_request": {"directive": "plain"}}
+          "m_def": {
+            "m_request": {"directive": "plain"},
+            "all_base_sections": "*"
+          }
         }
       }
     }
@@ -278,11 +307,33 @@ root. For example:
 }
 ```
 
-Use a section present in the archive; `data` is not populated in every entry.
-Definitions can be written to `metainfo/<package-name>/section_definitions`
-for installed schema packages or to an archive's `definitions` subtree for
-entry-defined schemas. The returned `m_def` describes the response-local
-definition location; clients must not assume a fixed package or section index.
+Use a section present in the archive; not every entry has `data`. For an
+installed `EntryData` section, the response at
+`entries/<entry-id>/archive/data` contains a pointer object:
+
+```json
+{
+  "m_def": {
+    "m_def": "metainfo/nomad.datamodel.data/section_definitions/1",
+    "m_def_id": "<definition-id>"
+  }
+}
+```
+
+Follow the inner `m_def` path to the exported definition in the same response.
+That definition includes the selected `all_base_sections` list, for example:
+
+```json
+{
+  "name": "EntryData",
+  "all_base_sections": ["metainfo/nomad.datamodel.data/section_definitions/0"]
+}
+```
+
+Installed schema definitions are exported under `metainfo`. Entry-defined
+schemas are exported under the defining archive's `definitions` subtree.
+Use the returned path rather than assuming a fixed package name or section
+index.
 
 | Option | Behavior |
 | --- | --- |
@@ -290,19 +341,34 @@ definition location; clients must not assume a fixed package or section index.
 | `include_definition: specialized_only` | Include specialized definitions identified by the archive section. |
 | `include_definition: both` | Include definitions for standard and specialized sections. |
 | `export_whole_package` | Export the containing schema package rather than only the selected definition. |
-| `m_def_format: short` | On backends supporting it, return a compact qualified-name/tag reference instead of the full `m_def` representation; implicitly enables definition inclusion. |
+| `m_def_format: short` | On backends supporting it, return a compact `<qualified-name>@<definition-id>` string instead of the pointer object. This option alone does not export the definition. |
 
 Definition references such as `base_sections` can be resolved with
-`directive: resolved`; depth and resolution limits bound the result. Definition
-reader `include` and `exclude` settings filter exported package names, not
-archive quantity names. The root `metainfo` resource provides access to the
-registered package collection.
+`directive: resolved`; depth and resolution limits bound the result.
+Within a definition request, `include` and `exclude` match the definition's
+normalized path in the response, not a bare package name or an archive
+field name. For example, `"include": ["metainfo/nomad.datamodel.data/*"]`
+matches the installed definition above. Filtering out a definition can leave
+its pointer in the result without exporting its target. The root `metainfo`
+resource provides access to the registered package collection.
 
 ## File information
 
 `uploads/<project-id>/files` lists a project's raw-file tree.
-`entries/<entry-id>/mainfile` starts at the entry's mainfile. These return
-information, not file bytes:
+`entries/<entry-id>/mainfile` starts at the entry's mainfile. Both return
+information, not file bytes. Within the `mainfile` object, look up the file
+information by its project-relative path. This abridged response shows the
+contents of `entries/<entry-id>/mainfile` for a file at the project root:
+
+```json
+{
+  "example.archive.json": {
+    "m_is": "File",
+    "path": "example.archive.json",
+    "size": 123
+  }
+}
+```
 
 | Field | Meaning |
 | --- | --- |
@@ -332,5 +398,4 @@ that every requested archive, file, reference, or definition was retrieved.
 ## Related pages
 
 - {{ nav_link("howto/manage/program/graph_api.md", breadcrumb=True) }} — common retrieval tasks and example requests.
-- {{ nav_link("explanation/graph_api.md", breadcrumb=True) }} — why resource paths, field selection, and response assembly differ.
 - {{ nav_link("reference/api.md", breadcrumb=True) }} — shared API conventions and entry-search syntax.
