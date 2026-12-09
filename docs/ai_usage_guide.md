@@ -49,6 +49,6 @@ choices in your own words.
 
 Inspect rendered pages when structure or presentation changes, and tell
 reviewers about unresolved questions or validation limits. See
-[NOMAD documentation > README > Automated tests](https://github.com/FAIRmat-NFDI/nomad-docs/blob/develop/README.md#automated-tests){:target="_blank" rel="noopener"}
+[NOMAD documentation > README > Automated tests](https://github.com/FAIRmat-NFDI/nomad-docs/blob/develop/README.md#automated-tests)
 for the repository's checks. AI-assisted review supports, but does not replace,
 your judgment or the project's human review process.
