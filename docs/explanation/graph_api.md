@@ -1,194 +1,205 @@
 # Graph API traversal and responses
 
-The Graph API connects NOMAD's stored resources in a single JSON request. It
-is useful when a client needs selected information from several related
-resources, such as a project's name and the archive data of its entries.
-Ordinary REST endpoints remain suitable when a task needs just one resource;
-`ArchiveQuery` offers bulk retrieval and schema-aware Python objects for
-archive analysis.
+Suppose you know the IDs of a project and one of its entries. To retrieve
+both the project name and the entry's mainfile path, you could make separate
+REST requests for the project and the entry. The Graph API lets you select
+those two values in one request by following the relationship from the
+project to its entry.
 
-The API is GraphQL-like in its ability to select fields and follow
-relationships. It does not implement GraphQL's query language. Its selectors
-also accommodate archive structures defined by installed schema packages.
+Use an ordinary REST endpoint for a straightforward lookup, such as getting
+the project details alone. Use the Graph API when you need specific fields
+from related resources. For bulk archive retrieval and analysis with
+schema-aware Python objects, use `ArchiveQuery`.
+
+## Selection and response assembly are related but distinct
+
+A graph request is the nested JSON body sent to `POST /graph/query`. It
+specifies where to start, which relationships to follow, and which fields to
+return. Each resource you can navigate to, such as a project or entry, is a
+*node* in the graph.
+
+In this request, `uploads` is the API name for the project collection.
+`<project-id>` selects a project, and the nested `entries` key follows the
+relationship to entries in that project. `<entry-id>` selects one of them.
+At the end of each path, `"*"` as a value asks NOMAD to return the named field.
+
+```json
+{
+  "uploads": {
+    "<project-id>": {
+      "upload_name": "*",
+      "entries": {
+        "<entry-id>": {
+          "mainfile_path": "*"
+        }
+      }
+    }
+  }
+}
+```
+
+In a successful response, the two selected values appear at the paths used
+in the request. The project name stays at the project level, and the
+mainfile path appears under the selected entry:
+
+```json
+{
+  "uploads": {
+    "<project-id>": {
+      "upload_name": "Example project",
+      "entries": {
+        "<entry-id>": {
+          "mainfile_path": "example.archive.json"
+        }
+      }
+    }
+  }
+}
+```
+
+Here the IDs and field paths determine what NOMAD retrieves and where the
+values appear. The request names API resources, not storage systems. To
+select records by criteria rather than by ID, use a collection's
+`m_request.query` filter; it applies before field selection. Paginated
+collections can add `m_response` with page information, and resolving
+references or retrieving schema definitions can add data outside the
+selected paths.
+
+Selecting fields across related resources is similar to GraphQL. NOMAD uses
+its own JSON format, not the GraphQL query language, and can select fields
+defined by the schema of a particular archive.
 
 ## Data sources and relationships
 
-A graph node is not necessarily a document in one database. A request can
-cross several sources:
-
-| Source | Information | Graph access |
-| --- | --- | --- |
-| Processing records (MongoDB) | Project and entry identifiers, processing state, ownership, and file paths | `uploads` and `entries` |
-| Search index (Elasticsearch) | Searchable entry metadata and normalized scientific quantities | `search`, or `metadata` beneath an entry |
-| Stored archives | Processed data organized by the entry's schema | `archive` beneath an entry |
-| Project files | Directory and file information | `files` beneath a project, or `mainfile` beneath an entry |
-| Metainfo | Definitions needed to interpret archive sections and quantities | `m_def` beneath an archive section, or `metainfo` at the root |
-
-The following UML-style diagram shows the kinds of resources connected by the
-Graph API. Each box lists navigation tokens, not the resource's complete data
-fields. Arrows show which resource a token reaches; they do not represent data
-flow, inheritance, or ownership. This is a resource map, not a sequence of
-steps that every request must follow.
+In the example above, the `entries` key under `<project-id>` follows a
+relationship from the project to its entries. The arrow shows that step in
+the request. In contrast, `upload_name` and `mainfile_path` select values
+from the project and entry; they do not lead to another resource.
 
 <figure markdown style="width: 100%">
 
 ```mermaid
-%%{init: {"class": {"hideEmptyMembersBox": true, "padding": 24}}}%%
-classDiagram
-    direction TB
-    class User {
-        uploads
-        entries
-        datasets
-    }
-    class Upload["Project (upload)"] {
-        entries
-        files
-    }
-    class Entry {
-        upload
-        archive
-        metadata
-        mainfile
-    }
-    class Dataset {
-        entries
-    }
-    class ArchiveSection["Archive section"] {
-        m_def
-    }
-    class Metadata["Indexed metadata"] {
-        entry
-    }
-    class FileSystem["File system"] {
-        entry
-    }
-    class Definition
-
-    User --> Upload : uploads
-    User --> Entry : entries
-    User --> Dataset : datasets
-    Dataset --> Entry : entries
-    Upload --> Entry : entries
-    Entry --> Upload : upload
-    Entry --> ArchiveSection : archive
-    ArchiveSection --> Definition : m_def
-    Entry --> Metadata : metadata
-    Metadata --> Entry : entry
-    Entry --> FileSystem : mainfile
-    %% Declare Entry first so the files edge routes outside these two links.
-    Entry <-- FileSystem : entry
-    Upload --> FileSystem : files
+flowchart LR
+    Project["Project"] -->|entries| Entry["Entry"]
 ```
 
-<figcaption>Selected resource types and navigation tokens exposed by the Graph API. Other relationships and ordinary data fields are omitted.</figcaption>
+<figcaption>The <code>entries</code> key connects the selected project to the entry in the example.</figcaption>
 </figure>
 
-Root keys such as `users`, `uploads`, `entries`, and `datasets` select
-collections of resources, whose records are keyed by ID. The `search` root
-selects indexed entry metadata: `search/<entry-id>` and
-`entries/<entry-id>/metadata` reach the same kind of resource, shown once in
-the diagram. The `entry` token provides the return path from indexed metadata
-to the entry's processing record.
+Other relationships lead to different kinds of data about the same entry.
+For example, the entry's processing record tracks whether processing is
+complete, while following `archive` retrieves its processed data. The
+[Reference > Graph API > Resources and traversal keys](../reference/graph_api.md#resources-and-traversal-keys)
+lists the other paths, including those for files, datasets, and definitions.
 
-Collection tokens such as `entries` require a record ID or a collection
-selection before continuing. Single-resource tokens such as `upload`,
-`archive`, and `metadata` do not require another ID. The `files` token opens a
-project's directory tree, whereas `mainfile` starts at the entry's mainfile.
-The file-system `entry` token reaches an associated entry only when the file
-is recognized as a mainfile. Within an archive, subsection names navigate the
-section hierarchy, and `m_def` retrieves the definition of the selected
-section, not just the archive root.
+## Choosing records and choosing fields
 
-`uploads` is the backend resource corresponding to GUI projects, not an
-additional user-facing container. `datasets` is a separate resource for
-collections of entries. The REST API supports dataset creation and, where DOI
-services are configured, DOI assignment. The current GUI no longer creates
-datasets; it uses projects with included entries instead.
-User and group resources provide additional relationships, such as
-`users/me/uploads`.
+Suppose you know the project's ID but want the mainfile paths of several
+entries whose IDs you do not know. Use `"*"` as a key under the project's
+`entries` to apply the same field selection to each entry on the current
+page. Within that selection, `"mainfile_path": "*"` asks for the field's
+value. The two asterisks do different jobs.
 
-## Selection and response assembly are related but distinct
+If you only want entries handled by a particular parser, use
+`m_request.query` on that collection to filter the records before selecting
+their fields. The available filters depend on the collection: a project's
+entries can be filtered by parser name, while `search` can filter by indexed
+scientific quantities. If you already know the entry ID, select it directly
+instead of enumerating a filtered page. All three approaches respect access
+permissions.
 
-A graph request combines three decisions:
+**Related pages:** [How-to guides > ... > Make Graph API calls > List entries in a project](../howto/manage/program/graph_api.md#list-entries-in-a-project);
+[Reference > Graph API > Collection queries and pagination](../reference/graph_api.md#collection-queries-and-pagination).
 
-1. **Where to start and which relationships to follow.** Resource keys,
-   identifiers, and edges such as `entries`, `upload`, and `archive` establish
-   the data source and scope.
-2. **Which records to include.** A collection's `m_request.query` filters
-   records, and pagination limits the current result page.
-3. **Which fields to return and whether to resolve references.** The request
-   tree selects fields, and `m_request` configures their retrieval.
+## Finding entries and reading their archives
 
-These are not independent query and formatting languages. In particular,
-`directive: plain` does not choose the database or define a join. It requests
-the selected value without following its archive references. The surrounding
-tree determines the response nesting. Two selected project fields appear
-together beneath the same `uploads/<project-id>` key because they share that
-parent in the request.
+Use `search` to find entries based on information in the Elasticsearch
+index, such as a material's chemical formula. The root `search` key runs an
+entry search and returns a page of hits keyed by entry ID. It does not search
+arbitrary archive contents. If you already know the entry ID and only want
+its indexed metadata, you can get it through `entries/<entry-id>/metadata`
+without running a separate search.
 
-For ordinary field selection, the response mirrors the selected paths.
-Collection keys become maps keyed by resource IDs, with `m_response` alongside
-the records for query and pagination information. Schema retrieval and
-reference resolution can add data outside the originally selected path.
-Consequently, a graph response is not always an exact copy of the request
-tree with leaf values substituted.
+Indexed fields can be nested. For example, if the index contains a reduced
+chemical formula for that entry, the following selection returns it under
+`metadata/results/material/chemical_formula_reduced`. The same `results`
+selection can be used within a search hit.
 
-## Wildcard fetching is not a fuzzy text search
+```json
+{
+  "entries": {
+    "<entry-id>": {
+      "metadata": {
+        "results": {
+          "material": {"chemical_formula_reduced": "*"}
+        }
+      }
+    }
+  }
+}
+```
 
-The old terms *fuzzy fetching* and *fuzzy querying* describe different
-operations:
-
-- A `"*"` key applies a field selection to the records on a collection's
-  current page. The client does not need their IDs in advance.
-- A `query` filters the records before that selection is applied. Its syntax
-  depends on the collection: entry processing records have different filters
-  from the search index.
-
-Neither term implies approximate string matching. Explicit record IDs are
-also different from collection queries: an ID directly selects a resource,
-whereas a query enumerates a filtered, paginated collection. Both remain
-subject to access control.
-
-## Search metadata is not the archive
-
-`search` runs an entry metadata search and exposes its hits as graph nodes.
-It uses the entry-search request's ownership, criteria, pagination, and
-field-selection settings. The graph response exposes hits and pagination,
-not the full REST search response, including aggregation results. It is not
-a full-text search over arbitrary archive content.
-
-The index may contain deeply nested scientific quantities. They can be
-selected within the search hit just like other nested fields. For a known
-entry, the `metadata` edge also exposes that entry's indexed metadata; a
-top-level search is not required.
-
-To retrieve the stored archive from a search hit, the path is
-`search/<entry-id>/entry/archive`. The `entry` edge switches from an indexed
-hit to the processing record that identifies the archive. When starting at
-`entries/<entry-id>`, the path is simply `archive`. The intermediate `entry`
-is therefore a property of the search-hit route, not a universal requirement
-for every archive request.
+Use the archive when you need the processed data organized by the entry's
+schema, including quantities that are not indexed. If you start from a
+search hit, follow `search/<entry-id>/entry/archive`: `entry` takes you
+from the hit to the entry that owns the archive. If you start from a known
+entry, you are already there, so use `entries/<entry-id>/archive` directly.
 
 The two paths `entries/<entry-id>/metadata` and
 `entries/<entry-id>/archive/metadata` use different sources even when some of
-their fields have the same names. Index availability and archive availability
-can differ; a visible search hit does not guarantee permission to read an
-embargoed archive or its raw files.
+their fields have the same names. Finding an entry in the index does not
+guarantee permission to read its archive or raw files.
+
+**Related pages:** [Reference > Graph API > Search-index queries](../reference/graph_api.md#search-index-queries).
 
 ## Archive references can expand the response
 
-An archive reference identifies a section or quantity in the same archive or
-another entry. Plain retrieval retains the reference. Resolution retrieves
-its target and writes it into a shared response subtree rooted at
-`uploads/<upload-id>/entries/<entry-id>/archive`. The reference is rewritten
-to point to that location in the same response.
+An archive reference points to data elsewhere in the same archive or in
+another entry. For example, a workflow input can refer to an output defined
+elsewhere in the workflow. Use plain retrieval if you only need the
+reference as stored. If you also need the referenced data, request
+`directive: resolved` to retrieve it in the same response.
 
-This avoids inlining the same target repeatedly when several paths refer to
-it. It also means clients must distinguish response-local references from
-URLs and from `__INTERNAL__:` markers for data omitted by retrieval limits.
-Resolution remains bounded by access permissions, the requested fields, and
-any resolution limits.
+In this example response, the request started at `entries`. The input's
+`section` is still a string, but it now tells you where to find the output
+in the response. Start at the top-level `uploads` key and follow the path;
+the last segment, `0`, selects the first item in `outputs`.
+
+```json
+{
+  "entries": {
+    "<entry-id>": {
+      "archive": {
+        "workflow2": {
+          "inputs": [
+            {"section": "uploads/<project-id>/entries/<entry-id>/archive/workflow2/outputs/0"}
+          ]
+        }
+      }
+    }
+  },
+  "uploads": {
+    "<project-id>": {
+      "entries": {
+        "<entry-id>": {
+          "archive": {
+            "workflow2": {
+              "outputs": [{"name": "Example target"}]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+This path is not a URL: reading the target does not require another HTTP
+request. If several references point to the same target, they can point to
+one copy in the response. A target can still be missing because of access
+restrictions or retrieval limits.
+
+**Related pages:** [Reference > Graph API > Archive references](../reference/graph_api.md#archive-references).
 
 ## Related pages
 
