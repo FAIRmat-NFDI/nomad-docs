@@ -1640,41 +1640,30 @@
   <a href="#list-entries-in-a-project" class="md-nav__link">
     <span class="md-ellipsis">
       
-        List entries in a project
+        Retrieve entries in a project
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#find-public-entries-and-retrieve-their-project-and-archive-data" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Find public entries and retrieve their project and archive data
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#retrieve-selected-archive-data-for-a-known-entry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Retrieve selected archive data for a known entry
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Retrieve selected archive data for a known entry">
+    <nav class="md-nav" aria-label="Retrieve entries in a project">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#follow-an-archive-reference" class="md-nav__link">
+  <a href="#fetch-the-next-page" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Follow an archive reference
+        Fetch the next page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filter-project-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Filter project entries
       
     </span>
   </a>
@@ -1683,6 +1672,39 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retrieve-selected-data-for-a-known-entry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieve selected data for a known entry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-entries-by-metadata-and-retrieve-selected-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find entries by metadata and retrieve selected data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#follow-an-archive-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Follow an archive reference
+      
+    </span>
+  </a>
   
 </li>
       
@@ -4105,41 +4127,30 @@
   <a href="#list-entries-in-a-project" class="md-nav__link">
     <span class="md-ellipsis">
       
-        List entries in a project
+        Retrieve entries in a project
       
     </span>
   </a>
   
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#find-public-entries-and-retrieve-their-project-and-archive-data" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Find public entries and retrieve their project and archive data
-      
-    </span>
-  </a>
-  
-</li>
-      
-        <li class="md-nav__item">
-  <a href="#retrieve-selected-archive-data-for-a-known-entry" class="md-nav__link">
-    <span class="md-ellipsis">
-      
-        Retrieve selected archive data for a known entry
-      
-    </span>
-  </a>
-  
-    <nav class="md-nav" aria-label="Retrieve selected archive data for a known entry">
+    <nav class="md-nav" aria-label="Retrieve entries in a project">
       <ul class="md-nav__list">
         
           <li class="md-nav__item">
-  <a href="#follow-an-archive-reference" class="md-nav__link">
+  <a href="#fetch-the-next-page" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Follow an archive reference
+        Fetch the next page
+      
+    </span>
+  </a>
+  
+</li>
+        
+          <li class="md-nav__item">
+  <a href="#filter-project-entries" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Filter project entries
       
     </span>
   </a>
@@ -4148,6 +4159,39 @@
         
       </ul>
     </nav>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#retrieve-selected-data-for-a-known-entry" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Retrieve selected data for a known entry
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#find-entries-by-metadata-and-retrieve-selected-data" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Find entries by metadata and retrieve selected data
+      
+    </span>
+  </a>
+  
+</li>
+      
+        <li class="md-nav__item">
+  <a href="#follow-an-archive-reference" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Follow an archive reference
+      
+    </span>
+  </a>
   
 </li>
       
@@ -4284,37 +4328,34 @@
 
 <h1 id="how-to-make-graph-api-calls">How to make Graph API calls<a class="headerlink" href="#how-to-make-graph-api-calls" title="Permanent link">¶</a></h1>
 <p>Use the Graph API to retrieve selected fields from related projects, entries,
-and archives in one request. This guide covers a known project, a search for
-public entries, and retrieval of archive data and file information.</p>
+and archives in one request. To make a Graph API call, append <code>/graph/query</code>
+to your deployment's API base URL and send an HTTP <code>POST</code> request with a JSON
+body. The examples start with a known project, then use an entry ID to
+retrieve selected data before showing how to find entries by metadata.</p>
 <p>For the relationship between resource selection and response structure, see
-<a href="../../../explanation/graph_api.html">Explanation &gt; Graph API traversal and responses</a>. The Graph API uses
-JSON requests, not GraphQL query syntax.</p>
+<a href="../../../explanation/graph_api.html">Explanation &gt; Graph API traversal and responses</a>.</p>
 <h2 id="before-you-begin">Before you begin<a class="headerlink" href="#before-you-begin" title="Permanent link">¶</a></h2>
-<p>You need a NOMAD API base URL and a tool that can send JSON requests, such as
-<code>curl</code> or Python's <code>requests</code>. Obtain the base URL from your deployment's API
-dashboard. For NOMAD Central, set:</p>
+<p>The examples use <code>curl</code> to send JSON requests. Set <code>NOMAD_API_URL</code> to the full
+API base URL shown in your deployment's API dashboard. For NOMAD Central:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="nb">export</span><span class="w"> </span><span class="nv">NOMAD_API_URL</span><span class="o">=</span><span class="s2">"https://nomad-lab.eu/backend/api/v1"</span>
 </code></pre></div>
-<p>For another deployment, replace the complete URL, including its path prefix.
-For example, the NOMAD develop deployment uses
-<code>https://nomad-lab.eu/develop/backend/api/v1</code>.</p>
-<p>The public-data examples do not require authentication. For non-public data,
-create a personal access token with <code>graph:read</code> and add an
-<code>Authorization: Bearer &lt;your-token&gt;</code> header. Follow
-<a href="auth.html">How-to guides &gt; ... &gt; Authenticate programmatically</a> for token
-creation and secure handling. A token does not grant access to other users'
-private data.</p>
+<p>The public-data examples do not require authentication. To query non-public
+data your account can access, follow
+<a href="auth.html">How-to guides &gt; ... &gt; Authenticate programmatically</a>
+to create and use a personal access token. For <code>/graph/query</code>, select
+<code>graph:read</code> instead of the <code>uploads:read</code> scope used in that guide's examples.</p>
 <h2 id="retrieve-a-projects-name-and-creation-time">Retrieve a project's name and creation time<a class="headerlink" href="#retrieve-a-projects-name-and-creation-time" title="Permanent link">¶</a></h2>
-<p>Use the project's <strong>Project ID</strong> as the key under <code>uploads</code>. Each GUI project
-corresponds to a backend upload resource; the Graph API retains the names
-<code>uploads</code>, <code>upload_id</code>, and <code>upload_name</code>.</p>
+<p>Start the JSON request with <code>uploads</code>, the Graph API key for the project
+collection. Under <code>uploads</code>, use the project ID to select a specific project.
+Under that ID, request its name (<code>upload_name</code>) and creation time
+(<code>upload_create_time</code>).</p>
 <p>Save this request as <code>request.json</code>, replacing <code>&lt;project-id&gt;</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-1-1" name="__codelineno-1-1" href="#__codelineno-1-1"></a><span class="p">{</span>
 <a id="__codelineno-1-2" name="__codelineno-1-2" href="#__codelineno-1-2"></a><span class="w">  </span><span class="nt">"uploads"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-1-3" name="__codelineno-1-3" href="#__codelineno-1-3"></a><span class="w">    </span><span class="nt">"&lt;project-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="w">      </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"directive"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">}},</span>
-<a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="w">      </span><span class="nt">"upload_create_time"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"directive"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">}}</span>
-<a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-1-4" name="__codelineno-1-4" href="#__codelineno-1-4"></a><span class="hll"><span class="w">      </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"directive"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">}},</span>
+</span><a id="__codelineno-1-5" name="__codelineno-1-5" href="#__codelineno-1-5"></a><span class="hll"><span class="w">      </span><span class="nt">"upload_create_time"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"directive"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">}}</span>
+</span><a id="__codelineno-1-6" name="__codelineno-1-6" href="#__codelineno-1-6"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-1-7" name="__codelineno-1-7" href="#__codelineno-1-7"></a><span class="w">  </span><span class="p">}</span>
 <a id="__codelineno-1-8" name="__codelineno-1-8" href="#__codelineno-1-8"></a><span class="p">}</span>
 </code></pre></div>
@@ -4326,182 +4367,310 @@ corresponds to a backend upload resource; the Graph API retains the names
 <a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">  </span>--data-binary<span class="w"> </span>@request.json
 </code></pre></div>
 <p>The response keeps the selected path and replaces the field configurations
-with values. For example:</p>
+with values. Example response:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"uploads"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">"&lt;project-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Example project"</span><span class="p">,</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">      </span><span class="nt">"upload_create_time"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01-15T12:00:00Z"</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="hll"><span class="w">      </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Example project"</span><span class="p">,</span>
+</span><a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="hll"><span class="w">      </span><span class="nt">"upload_create_time"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01-15T12:00:00Z"</span>
+</span><a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">  </span><span class="p">}</span>
 <a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="p">}</span>
 </code></pre></div>
-<p>The ID, name, and timestamp depend on the project. For plain retrieval,
-<code>"upload_name": "*"</code> is shorthand for the explicit <code>m_request</code> form above.</p>
+<p>In the request, you can replace
+<code>"upload_name": {"m_request": {"directive": "plain"}}</code> with
+<code>"upload_name": "*"</code>. Both return the project's name. The examples below
+use <code>"*"</code> as a value for plain retrieval and specify <code>"directive": "resolved"</code>
+to follow an archive reference.</p>
+<div class="admonition note">
+<p class="admonition-title">Note</p>
 <p>For the following tasks, replace the contents of <code>request.json</code> and send it
-with the same command. Check for <code>m_errors</code> in the JSON response as well as an
-unsuccessful HTTP status: part of a graph may fail while the request returns
-HTTP 200.</p>
-<h2 id="list-entries-in-a-project">List entries in a project<a class="headerlink" href="#list-entries-in-a-project" title="Permanent link">¶</a></h2>
-<p>Add <code>entries</code> beneath a known project. Use the <code>"*"</code> key to apply the same
-field selection to each entry on the returned page:</p>
+with the same command. Check for <code>m_errors</code> in the JSON response as well as
+an unsuccessful HTTP status: part of a graph may fail while the request
+returns HTTP 200.</p>
+</div>
+<h2 id="list-entries-in-a-project">Retrieve entries in a project<a class="headerlink" href="#list-entries-in-a-project" title="Permanent link">¶</a></h2>
+<p>Add <code>"entries"</code> beneath a known project. Use the <code>"*"</code> key to apply the same
+field selection to each entry on the returned page.</p>
+<p><code>request.json</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
 <a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"uploads"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">"&lt;project-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">      </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="w">        </span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"pagination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"page_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">}},</span>
-<a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="w">        </span><span class="nt">"*"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span><span class="w"> </span><span class="nt">"mainfile_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
-<a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="hll"><span class="w">      </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="hll"><span class="w">        </span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"pagination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"page_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">}},</span>
+</span><a id="__codelineno-4-6" name="__codelineno-4-6" href="#__codelineno-4-6"></a><span class="hll"><span class="w">        </span><span class="nt">"*"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span><span class="w"> </span><span class="nt">"mainfile_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
+</span><a id="__codelineno-4-7" name="__codelineno-4-7" href="#__codelineno-4-7"></a><span class="w">      </span><span class="p">}</span>
 <a id="__codelineno-4-8" name="__codelineno-4-8" href="#__codelineno-4-8"></a><span class="w">    </span><span class="p">}</span>
 <a id="__codelineno-4-9" name="__codelineno-4-9" href="#__codelineno-4-9"></a><span class="w">  </span><span class="p">}</span>
 <a id="__codelineno-4-10" name="__codelineno-4-10" href="#__codelineno-4-10"></a><span class="p">}</span>
 </code></pre></div>
-<p>Read entry records from <code>uploads/&lt;project-id&gt;/entries/&lt;entry-id&gt;</code>, and page
-information from <code>uploads/&lt;project-id&gt;/entries/m_response/pagination</code>.
-Use the returned <code>next_page_after_value</code> as <code>page_after_value</code> in the next
-request's <code>m_request.pagination</code>; stop when there is no next page.</p>
-<p>To select only entries matching a parser name, add a <code>query</code> alongside
-<code>pagination</code> in this collection's <code>m_request</code>:</p>
+<p>This request returns one page of up to five entries in the project. Each
+entry's ID and mainfile path appear under
+<code>uploads/&lt;project-id&gt;/entries/&lt;entry-id&gt;</code>.</p>
+<p>Example response fragment showing the last entry on the page and the
+pagination fields used below:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-5-1" name="__codelineno-5-1" href="#__codelineno-5-1"></a><span class="p">{</span>
-<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"parser_name"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"^parsers/vasp$"</span><span class="p">]},</span>
-<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">  </span><span class="nt">"pagination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"page_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">}</span>
-<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="p">}</span>
+<a id="__codelineno-5-2" name="__codelineno-5-2" href="#__codelineno-5-2"></a><span class="w">  </span><span class="nt">"uploads"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-3" name="__codelineno-5-3" href="#__codelineno-5-3"></a><span class="w">    </span><span class="nt">"&lt;project-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-4" name="__codelineno-5-4" href="#__codelineno-5-4"></a><span class="w">      </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-5" name="__codelineno-5-5" href="#__codelineno-5-5"></a><span class="w">        </span><span class="nt">"m_response"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-6" name="__codelineno-5-6" href="#__codelineno-5-6"></a><span class="w">          </span><span class="nt">"pagination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-5-7" name="__codelineno-5-7" href="#__codelineno-5-7"></a><span class="hll"><span class="w">            </span><span class="nt">"next_page_after_value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;entry-id&gt;"</span>
+</span><a id="__codelineno-5-8" name="__codelineno-5-8" href="#__codelineno-5-8"></a><span class="w">          </span><span class="p">}</span>
+<a id="__codelineno-5-9" name="__codelineno-5-9" href="#__codelineno-5-9"></a><span class="w">        </span><span class="p">},</span>
+<a id="__codelineno-5-10" name="__codelineno-5-10" href="#__codelineno-5-10"></a><span class="hll"><span class="w">        </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-5-11" name="__codelineno-5-11" href="#__codelineno-5-11"></a><span class="hll"><span class="w">          </span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;entry-id&gt;"</span><span class="p">,</span>
+</span><a id="__codelineno-5-12" name="__codelineno-5-12" href="#__codelineno-5-12"></a><span class="hll"><span class="w">          </span><span class="nt">"mainfile_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"example.archive.json"</span>
+</span><a id="__codelineno-5-13" name="__codelineno-5-13" href="#__codelineno-5-13"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-5-14" name="__codelineno-5-14" href="#__codelineno-5-14"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-5-15" name="__codelineno-5-15" href="#__codelineno-5-15"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-5-16" name="__codelineno-5-16" href="#__codelineno-5-16"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="p">}</span>
+</code></pre></div>
+<h3 id="fetch-the-next-page">Fetch the next page<a class="headerlink" href="#fetch-the-next-page" title="Permanent link">¶</a></h3>
+<p>Look for <code>next_page_after_value</code> in the response's pagination information at
+<code>uploads/&lt;project-id&gt;/entries/m_response/pagination</code>. In a successful
+response, a missing or <code>null</code> value means there are no more matching entries
+to fetch. Otherwise, copy its value into the <code>"pagination"</code> object in your
+<code>request.json</code>, for example:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
+<a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">"page_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
+<a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="hll"><span class="w">  </span><span class="nt">"page_after_value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;value-from-response&gt;"</span>
+</span><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">}</span>
+</code></pre></div>
+<p>Leave the rest of the request unchanged and send it again to retrieve the
+next page of entries. To fetch all matching entries, repeat using the
+<code>next_page_after_value</code> from each new response until there are no more pages.</p>
+<h3 id="filter-project-entries">Filter project entries<a class="headerlink" href="#filter-project-entries" title="Permanent link">¶</a></h3>
+<p>To filter the list of entries, add <code>"query"</code> alongside <code>"pagination"</code> in
+the entry collection's <code>"m_request"</code> object. For example, use
+<code>"parser_name"</code> to select entries processed by the VASP parser:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="p">{</span>
+<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="hll"><span class="w">  </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"parser_name"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"^parsers/vasp$"</span><span class="p">]},</span>
+</span><a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a><span class="w">  </span><span class="nt">"pagination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"page_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">}</span>
+<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="p">}</span>
 </code></pre></div>
 <p>This is a case-sensitive regular-expression filter for entries in that
 project, not a query over indexed scientific quantities. For those, use
-<code>search</code>, as below. The supported filters and pagination models are listed in
+<code>search</code> as in
+<a href="#find-entries-by-metadata-and-retrieve-selected-data">Find entries by metadata and retrieve selected data</a>.</p>
+<p>The supported filters and pagination models are listed in
 <a href="../../../reference/graph_api.html#collection-queries-and-pagination">Reference &gt; Graph API &gt; Collection queries and pagination</a>.</p>
-<h2 id="find-public-entries-and-retrieve-their-project-and-archive-data">Find public entries and retrieve their project and archive data<a class="headerlink" href="#find-public-entries-and-retrieve-their-project-and-archive-data" title="Permanent link">¶</a></h2>
-<p>Use <code>search</code> when you do not know the entry IDs or need filters on indexed
-metadata. Its <code>m_request.query</code> contains an entry-search request: <code>owner</code>, the
-search criteria under another <code>query</code>, and optional pagination and field
-selection.</p>
-<p>Install <code>requests</code>, save the following complete example as <code>query_graph.py</code>,
-and run it with <code>python query_graph.py</code>:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a>pip<span class="w"> </span>install<span class="w"> </span>requests
-</code></pre></div>
-<!-- fmt: off -->
-<div class="highlight"><pre><span></span><code><a id="__codelineno-7-1" name="__codelineno-7-1" href="#__codelineno-7-1"></a><span class="kn">import</span><span class="w"> </span><span class="nn">json</span>
-<a id="__codelineno-7-2" name="__codelineno-7-2" href="#__codelineno-7-2"></a><span class="kn">import</span><span class="w"> </span><span class="nn">os</span>
-<a id="__codelineno-7-3" name="__codelineno-7-3" href="#__codelineno-7-3"></a>
-<a id="__codelineno-7-4" name="__codelineno-7-4" href="#__codelineno-7-4"></a><span class="kn">import</span><span class="w"> </span><span class="nn">requests</span>
-<a id="__codelineno-7-5" name="__codelineno-7-5" href="#__codelineno-7-5"></a>
-<a id="__codelineno-7-6" name="__codelineno-7-6" href="#__codelineno-7-6"></a><span class="n">api_url</span> <span class="o">=</span> <span class="n">os</span><span class="o">.</span><span class="n">environ</span><span class="o">.</span><span class="n">get</span><span class="p">(</span><span class="s1">'NOMAD_API_URL'</span><span class="p">,</span> <span class="s1">'https://nomad-lab.eu/backend/api/v1'</span><span class="p">)</span>
-<a id="__codelineno-7-7" name="__codelineno-7-7" href="#__codelineno-7-7"></a><span class="n">request_body</span> <span class="o">=</span> <span class="p">{</span>
-<a id="__codelineno-7-8" name="__codelineno-7-8" href="#__codelineno-7-8"></a>    <span class="s1">'search'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-7-9" name="__codelineno-7-9" href="#__codelineno-7-9"></a>        <span class="s1">'m_request'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-7-10" name="__codelineno-7-10" href="#__codelineno-7-10"></a>            <span class="s1">'query'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-7-11" name="__codelineno-7-11" href="#__codelineno-7-11"></a>                <span class="s1">'owner'</span><span class="p">:</span> <span class="s1">'public'</span><span class="p">,</span>
-<a id="__codelineno-7-12" name="__codelineno-7-12" href="#__codelineno-7-12"></a>                <span class="s1">'query'</span><span class="p">:</span> <span class="p">{},</span>
-<a id="__codelineno-7-13" name="__codelineno-7-13" href="#__codelineno-7-13"></a>                <span class="s1">'pagination'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'page_size'</span><span class="p">:</span> <span class="mi">2</span><span class="p">},</span>
-<a id="__codelineno-7-14" name="__codelineno-7-14" href="#__codelineno-7-14"></a>                <span class="s1">'required'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'include'</span><span class="p">:</span> <span class="p">[</span><span class="s1">'entry_id'</span><span class="p">,</span> <span class="s1">'upload_id'</span><span class="p">]},</span>
-<a id="__codelineno-7-15" name="__codelineno-7-15" href="#__codelineno-7-15"></a>            <span class="p">},</span>
-<a id="__codelineno-7-16" name="__codelineno-7-16" href="#__codelineno-7-16"></a>        <span class="p">},</span>
-<a id="__codelineno-7-17" name="__codelineno-7-17" href="#__codelineno-7-17"></a>        <span class="s1">'*'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-7-18" name="__codelineno-7-18" href="#__codelineno-7-18"></a>            <span class="s1">'entry_id'</span><span class="p">:</span> <span class="s1">'*'</span><span class="p">,</span>
-<a id="__codelineno-7-19" name="__codelineno-7-19" href="#__codelineno-7-19"></a>            <span class="s1">'entry'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-7-20" name="__codelineno-7-20" href="#__codelineno-7-20"></a>                <span class="s1">'upload'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-7-21" name="__codelineno-7-21" href="#__codelineno-7-21"></a>                    <span class="s1">'upload_name'</span><span class="p">:</span> <span class="s1">'*'</span><span class="p">,</span>
-<a id="__codelineno-7-22" name="__codelineno-7-22" href="#__codelineno-7-22"></a>                    <span class="s1">'upload_create_time'</span><span class="p">:</span> <span class="s1">'*'</span><span class="p">,</span>
-<a id="__codelineno-7-23" name="__codelineno-7-23" href="#__codelineno-7-23"></a>                <span class="p">},</span>
-<a id="__codelineno-7-24" name="__codelineno-7-24" href="#__codelineno-7-24"></a>                <span class="s1">'archive'</span><span class="p">:</span> <span class="p">{</span>
-<a id="__codelineno-7-25" name="__codelineno-7-25" href="#__codelineno-7-25"></a>                    <span class="s1">'metadata'</span><span class="p">:</span> <span class="p">{</span><span class="s1">'entry_id'</span><span class="p">:</span> <span class="s1">'*'</span><span class="p">,</span> <span class="s1">'mainfile'</span><span class="p">:</span> <span class="s1">'*'</span><span class="p">},</span>
-<a id="__codelineno-7-26" name="__codelineno-7-26" href="#__codelineno-7-26"></a>                <span class="p">},</span>
-<a id="__codelineno-7-27" name="__codelineno-7-27" href="#__codelineno-7-27"></a>            <span class="p">},</span>
-<a id="__codelineno-7-28" name="__codelineno-7-28" href="#__codelineno-7-28"></a>        <span class="p">},</span>
-<a id="__codelineno-7-29" name="__codelineno-7-29" href="#__codelineno-7-29"></a>    <span class="p">},</span>
-<a id="__codelineno-7-30" name="__codelineno-7-30" href="#__codelineno-7-30"></a><span class="p">}</span>
-<a id="__codelineno-7-31" name="__codelineno-7-31" href="#__codelineno-7-31"></a>
-<a id="__codelineno-7-32" name="__codelineno-7-32" href="#__codelineno-7-32"></a>
-<a id="__codelineno-7-33" name="__codelineno-7-33" href="#__codelineno-7-33"></a><span class="k">def</span><span class="w"> </span><span class="nf">main</span><span class="p">():</span>
-<a id="__codelineno-7-34" name="__codelineno-7-34" href="#__codelineno-7-34"></a>    <span class="n">response</span> <span class="o">=</span> <span class="n">requests</span><span class="o">.</span><span class="n">post</span><span class="p">(</span>
-<a id="__codelineno-7-35" name="__codelineno-7-35" href="#__codelineno-7-35"></a>        <span class="sa">f</span><span class="s1">'</span><span class="si">{</span><span class="n">api_url</span><span class="o">.</span><span class="n">rstrip</span><span class="p">(</span><span class="s2">"/"</span><span class="p">)</span><span class="si">}</span><span class="s1">/graph/query'</span><span class="p">,</span> <span class="n">json</span><span class="o">=</span><span class="n">request_body</span><span class="p">,</span> <span class="n">timeout</span><span class="o">=</span><span class="mi">60</span>
-<a id="__codelineno-7-36" name="__codelineno-7-36" href="#__codelineno-7-36"></a>    <span class="p">)</span>
-<a id="__codelineno-7-37" name="__codelineno-7-37" href="#__codelineno-7-37"></a>    <span class="n">response</span><span class="o">.</span><span class="n">raise_for_status</span><span class="p">()</span>
-<a id="__codelineno-7-38" name="__codelineno-7-38" href="#__codelineno-7-38"></a>    <span class="n">payload</span> <span class="o">=</span> <span class="n">response</span><span class="o">.</span><span class="n">json</span><span class="p">()</span>
-<a id="__codelineno-7-39" name="__codelineno-7-39" href="#__codelineno-7-39"></a>    <span class="c1"># Inspect m_errors as well as the HTTP status: a graph can succeed only partly.</span>
-<a id="__codelineno-7-40" name="__codelineno-7-40" href="#__codelineno-7-40"></a>    <span class="nb">print</span><span class="p">(</span><span class="n">json</span><span class="o">.</span><span class="n">dumps</span><span class="p">(</span><span class="n">payload</span><span class="p">,</span> <span class="n">indent</span><span class="o">=</span><span class="mi">2</span><span class="p">))</span>
-<a id="__codelineno-7-41" name="__codelineno-7-41" href="#__codelineno-7-41"></a>
-<a id="__codelineno-7-42" name="__codelineno-7-42" href="#__codelineno-7-42"></a>
-<a id="__codelineno-7-43" name="__codelineno-7-43" href="#__codelineno-7-43"></a><span class="k">if</span> <span class="vm">__name__</span> <span class="o">==</span> <span class="s1">'__main__'</span><span class="p">:</span>
-<a id="__codelineno-7-44" name="__codelineno-7-44" href="#__codelineno-7-44"></a>    <span class="n">main</span><span class="p">()</span>
-</code></pre></div>
-<!-- fmt: on -->
-
-<p>This example selects two public entries. Replace the inner empty <code>query</code>
-with the criteria you need, using
-<a href="../../../reference/api.html#entry-queries">Reference &gt; REST API &gt; Entry queries</a>.
-For each result:</p>
-<ul>
-<li><code>search/&lt;entry-id&gt;/entry_id</code> comes from the search index;</li>
-<li><code>search/&lt;entry-id&gt;/entry/upload</code> contains the project's selected fields; and</li>
-<li><code>search/&lt;entry-id&gt;/entry/archive/metadata</code> contains the selected archive data.</li>
-</ul>
-<p>Read the next search cursor from <code>search/m_response/pagination</code> and pass it
-under <code>search.m_request.query.pagination.page_after_value</code>. The <code>"*"</code> key
-applies to the current page, not every matching entry at once.</p>
-<h2 id="retrieve-selected-archive-data-for-a-known-entry">Retrieve selected archive data for a known entry<a class="headerlink" href="#retrieve-selected-archive-data-for-a-known-entry" title="Permanent link">¶</a></h2>
-<p>If you already have an entry ID, start with <code>entries</code> and follow <code>archive</code>;
-there is no need to perform a search first:</p>
+<h2 id="retrieve-selected-data-for-a-known-entry">Retrieve selected data for a known entry<a class="headerlink" href="#retrieve-selected-data-for-a-known-entry" title="Permanent link">¶</a></h2>
+<p>Use an entry ID from the project listing or one you already know. In the
+request, put it under <code>"entries"</code>. Use <code>"upload"</code> to select project fields
+and <code>"archive"</code> to select data from the stored archive. You can include
+either key on its own or both in the same request.</p>
+<p><code>request.json</code>:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-8-1" name="__codelineno-8-1" href="#__codelineno-8-1"></a><span class="p">{</span>
 <a id="__codelineno-8-2" name="__codelineno-8-2" href="#__codelineno-8-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-8-3" name="__codelineno-8-3" href="#__codelineno-8-3"></a><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="w">      </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">        </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span><span class="w"> </span><span class="nt">"mainfile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
-<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="p">}</span>
+<a id="__codelineno-8-4" name="__codelineno-8-4" href="#__codelineno-8-4"></a><span class="hll"><span class="w">      </span><span class="nt">"upload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-8-5" name="__codelineno-8-5" href="#__codelineno-8-5"></a><span class="w">        </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
+<a id="__codelineno-8-6" name="__codelineno-8-6" href="#__codelineno-8-6"></a><span class="w">        </span><span class="nt">"upload_create_time"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
+<a id="__codelineno-8-7" name="__codelineno-8-7" href="#__codelineno-8-7"></a><span class="w">      </span><span class="p">},</span>
+<a id="__codelineno-8-8" name="__codelineno-8-8" href="#__codelineno-8-8"></a><span class="hll"><span class="w">      </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-8-9" name="__codelineno-8-9" href="#__codelineno-8-9"></a><span class="hll"><span class="w">        </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span><span class="w"> </span><span class="nt">"mainfile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
+</span><a id="__codelineno-8-10" name="__codelineno-8-10" href="#__codelineno-8-10"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-8-11" name="__codelineno-8-11" href="#__codelineno-8-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-8-12" name="__codelineno-8-12" href="#__codelineno-8-12"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-8-13" name="__codelineno-8-13" href="#__codelineno-8-13"></a><span class="p">}</span>
 </code></pre></div>
-<p>Replace or extend the selection beneath <code>archive</code> with fields present in the
-entry's schema. For example, select quantities beneath <code>data</code> for an ELN
-entry. Request only the branches you need; fetching a complete archive can
-produce a large response.</p>
-<p>To retrieve indexed metadata for the same entry, use
-<code>entries/&lt;entry-id&gt;/metadata</code> instead. This differs from
-<code>entries/&lt;entry-id&gt;/archive/metadata</code>: the first reads the search index, while
-the second reads the stored archive.</p>
-<h3 id="follow-an-archive-reference">Follow an archive reference<a class="headerlink" href="#follow-an-archive-reference" title="Permanent link">¶</a></h3>
-<p>For an entry whose workflow contains input links, request the first input's
-<code>section</code> with <code>directive: resolved</code>:</p>
+<p>The response will contain the project name and creation time under <code>upload</code>,
+and the entry ID and mainfile under <code>archive/metadata</code>. Example response:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-9-1" name="__codelineno-9-1" href="#__codelineno-9-1"></a><span class="p">{</span>
 <a id="__codelineno-9-2" name="__codelineno-9-2" href="#__codelineno-9-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-9-3" name="__codelineno-9-3" href="#__codelineno-9-3"></a><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="w">      </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">        </span><span class="nt">"workflow2"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">          </span><span class="nt">"inputs[0]"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">            </span><span class="nt">"section"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="w">              </span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"directive"</span><span class="p">:</span><span class="w"> </span><span class="s2">"resolved"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resolve_depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
-<a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="w">            </span><span class="p">}</span>
-<a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">          </span><span class="p">}</span>
-<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="p">}</span>
+<a id="__codelineno-9-4" name="__codelineno-9-4" href="#__codelineno-9-4"></a><span class="hll"><span class="w">      </span><span class="nt">"upload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-9-5" name="__codelineno-9-5" href="#__codelineno-9-5"></a><span class="w">        </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Example project"</span><span class="p">,</span>
+<a id="__codelineno-9-6" name="__codelineno-9-6" href="#__codelineno-9-6"></a><span class="w">        </span><span class="nt">"upload_create_time"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01-15T12:00:00Z"</span>
+<a id="__codelineno-9-7" name="__codelineno-9-7" href="#__codelineno-9-7"></a><span class="w">      </span><span class="p">},</span>
+<a id="__codelineno-9-8" name="__codelineno-9-8" href="#__codelineno-9-8"></a><span class="hll"><span class="w">      </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-9-9" name="__codelineno-9-9" href="#__codelineno-9-9"></a><span class="hll"><span class="w">        </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-9-10" name="__codelineno-9-10" href="#__codelineno-9-10"></a><span class="w">          </span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;entry-id&gt;"</span><span class="p">,</span>
+<a id="__codelineno-9-11" name="__codelineno-9-11" href="#__codelineno-9-11"></a><span class="w">          </span><span class="nt">"mainfile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"example.archive.json"</span>
+<a id="__codelineno-9-12" name="__codelineno-9-12" href="#__codelineno-9-12"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-9-13" name="__codelineno-9-13" href="#__codelineno-9-13"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-9-14" name="__codelineno-9-14" href="#__codelineno-9-14"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-9-15" name="__codelineno-9-15" href="#__codelineno-9-15"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-9-16" name="__codelineno-9-16" href="#__codelineno-9-16"></a><span class="p">}</span>
+</code></pre></div>
+<p>Replace or extend the selection beneath <code>"archive"</code> with fields present in the
+entry's schema. For example, select quantities beneath <code>"data"</code> for an ELN
+entry. For the common top-level sections, see
+<a href="../../../explanation/data.html#archives">Explanation &gt; Data structure &gt; Archives</a>.
+Request only the fields you need; fetching a complete archive can produce a
+large response.</p>
+<p>To retrieve indexed (i.e., searchable) metadata for the same entry, use
+<code>entries/&lt;entry-id&gt;/metadata</code> instead. This differs from
+<code>entries/&lt;entry-id&gt;/archive/metadata</code>: the first reads the search index, while
+the second reads the stored archive.</p>
+<h2 id="find-entries-by-metadata-and-retrieve-selected-data">Find entries by metadata and retrieve selected data<a class="headerlink" href="#find-entries-by-metadata-and-retrieve-selected-data" title="Permanent link">¶</a></h2>
+<p>Use <code>search</code> to find entries that match metadata criteria without knowing
+their IDs. You can filter by indexed fields, such as a project's creation date
+or, on NOMAD Central, a material's reduced chemical formula.
+You cannot filter by arbitrary fields in stored archives.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<p>To look up searchable fields, use <code>POST /apps/search-quantities</code> if
+available. Send <code>{"pagination": {"page": 1, "page_size": 20}}</code> to get the
+first page of the catalog. Each result's <code>quantity</code> gives its name or path.</p>
+<p>You can also find matching fields by typing in the <strong>Entries</strong> app's
+search bar. To turn filters you select in the app into an API query, see
+<a href="api.html#build-a-query-in-the-gui">How-to guides &gt; ... &gt; Use the API &gt; Build a query in the GUI</a>.</p>
+</div>
+<p>In <code>m_request.query</code>, use <code>owner</code> to set which entries the search can include.
+Put the filter criteria in the nested <code>query</code> object. Set <code>pagination</code> and
+<code>required</code> alongside that inner <code>query</code>. Here, <code>required</code> specifies which
+fields to load from the search index.</p>
+<p>The <code>"*"</code> key applies the same selection to each hit on the current page.
+For each hit, the request returns the indexed <code>entry_id</code> and follows
+<code>"entry"</code> to the corresponding entry. From there, it uses the same
+<code>"upload"</code> and <code>"archive"</code> branches as the known-entry request above.</p>
+<p><code>request.json</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span>
+<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="hll"><span class="w">  </span><span class="nt">"search"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">      </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="hll"><span class="w">        </span><span class="nt">"owner"</span><span class="p">:</span><span class="w"> </span><span class="s2">"public"</span><span class="p">,</span>
+</span><a id="__codelineno-10-6" name="__codelineno-10-6" href="#__codelineno-10-6"></a><span class="hll"><span class="w">        </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{},</span>
+</span><a id="__codelineno-10-7" name="__codelineno-10-7" href="#__codelineno-10-7"></a><span class="w">        </span><span class="nt">"pagination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"page_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">2</span><span class="p">},</span>
+<a id="__codelineno-10-8" name="__codelineno-10-8" href="#__codelineno-10-8"></a><span class="hll"><span class="w">        </span><span class="nt">"required"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"include"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span><span class="s2">"entry_id"</span><span class="p">,</span><span class="w"> </span><span class="s2">"upload_id"</span><span class="p">]}</span>
+</span><a id="__codelineno-10-9" name="__codelineno-10-9" href="#__codelineno-10-9"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-10-10" name="__codelineno-10-10" href="#__codelineno-10-10"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-10-11" name="__codelineno-10-11" href="#__codelineno-10-11"></a><span class="w">    </span><span class="nt">"*"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-12" name="__codelineno-10-12" href="#__codelineno-10-12"></a><span class="w">      </span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
+<a id="__codelineno-10-13" name="__codelineno-10-13" href="#__codelineno-10-13"></a><span class="hll"><span class="w">      </span><span class="nt">"entry"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-10-14" name="__codelineno-10-14" href="#__codelineno-10-14"></a><span class="w">        </span><span class="nt">"upload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-15" name="__codelineno-10-15" href="#__codelineno-10-15"></a><span class="w">          </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
+<a id="__codelineno-10-16" name="__codelineno-10-16" href="#__codelineno-10-16"></a><span class="w">          </span><span class="nt">"upload_create_time"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
+<a id="__codelineno-10-17" name="__codelineno-10-17" href="#__codelineno-10-17"></a><span class="w">        </span><span class="p">},</span>
+<a id="__codelineno-10-18" name="__codelineno-10-18" href="#__codelineno-10-18"></a><span class="w">        </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-10-19" name="__codelineno-10-19" href="#__codelineno-10-19"></a><span class="w">          </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span><span class="w"> </span><span class="nt">"mainfile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
+<a id="__codelineno-10-20" name="__codelineno-10-20" href="#__codelineno-10-20"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-10-21" name="__codelineno-10-21" href="#__codelineno-10-21"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-10-22" name="__codelineno-10-22" href="#__codelineno-10-22"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-10-23" name="__codelineno-10-23" href="#__codelineno-10-23"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-10-24" name="__codelineno-10-24" href="#__codelineno-10-24"></a><span class="p">}</span>
+</code></pre></div>
+<p>The example sets <code>owner</code> to <code>public</code> so it can return up to two entries
+without authentication. To include non-public entries your account can
+access, <a href="#before-you-begin">authenticate the request</a> and set <code>owner</code> to
+<code>visible</code> instead.</p>
+<p>Replace the inner empty <code>query</code> with the criteria you need, using
+<a href="../../../reference/api.html#entry-queries">Reference &gt; REST API &gt; Entry queries</a>.</p>
+<p>The response puts each hit under <code>search/&lt;entry-id&gt;</code>. Example response
+fragment for one hit:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-11-1" name="__codelineno-11-1" href="#__codelineno-11-1"></a><span class="p">{</span>
+<a id="__codelineno-11-2" name="__codelineno-11-2" href="#__codelineno-11-2"></a><span class="hll"><span class="w">  </span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;entry-id&gt;"</span><span class="p">,</span>
+</span><a id="__codelineno-11-3" name="__codelineno-11-3" href="#__codelineno-11-3"></a><span class="hll"><span class="w">  </span><span class="nt">"entry"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-11-4" name="__codelineno-11-4" href="#__codelineno-11-4"></a><span class="w">    </span><span class="nt">"upload"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-5" name="__codelineno-11-5" href="#__codelineno-11-5"></a><span class="w">      </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Example project"</span><span class="p">,</span>
+<a id="__codelineno-11-6" name="__codelineno-11-6" href="#__codelineno-11-6"></a><span class="w">      </span><span class="nt">"upload_create_time"</span><span class="p">:</span><span class="w"> </span><span class="s2">"2026-01-15T12:00:00Z"</span>
+<a id="__codelineno-11-7" name="__codelineno-11-7" href="#__codelineno-11-7"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-11-8" name="__codelineno-11-8" href="#__codelineno-11-8"></a><span class="w">    </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-9" name="__codelineno-11-9" href="#__codelineno-11-9"></a><span class="w">      </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-11-10" name="__codelineno-11-10" href="#__codelineno-11-10"></a><span class="w">        </span><span class="nt">"entry_id"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;entry-id&gt;"</span><span class="p">,</span>
+<a id="__codelineno-11-11" name="__codelineno-11-11" href="#__codelineno-11-11"></a><span class="w">        </span><span class="nt">"mainfile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"example.archive.json"</span>
+<a id="__codelineno-11-12" name="__codelineno-11-12" href="#__codelineno-11-12"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-11-13" name="__codelineno-11-13" href="#__codelineno-11-13"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-11-14" name="__codelineno-11-14" href="#__codelineno-11-14"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-11-15" name="__codelineno-11-15" href="#__codelineno-11-15"></a><span class="p">}</span>
+</code></pre></div>
+<p>For search-specific pagination settings, see
+<a href="../../../reference/graph_api.html#search-index-queries">Reference &gt; Graph API &gt; Search-index queries</a>.</p>
+<h2 id="follow-an-archive-reference">Follow an archive reference<a class="headerlink" href="#follow-an-archive-reference" title="Permanent link">¶</a></h2>
+<p>An archive reference points to data elsewhere in the same archive or in
+another entry's archive. To retrieve that data in the same request, rather than
+just getting the reference path, set <code>"directive": "resolved"</code> on the reference.</p>
+<p>For example, to retrieve the section linked by a workflow's first input, set
+the directive on that input's <code>section</code> field.</p>
+<p><code>request.json</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-12-1" name="__codelineno-12-1" href="#__codelineno-12-1"></a><span class="p">{</span>
+<a id="__codelineno-12-2" name="__codelineno-12-2" href="#__codelineno-12-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-12-3" name="__codelineno-12-3" href="#__codelineno-12-3"></a><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-12-4" name="__codelineno-12-4" href="#__codelineno-12-4"></a><span class="w">      </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-12-5" name="__codelineno-12-5" href="#__codelineno-12-5"></a><span class="w">        </span><span class="nt">"workflow2"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-12-6" name="__codelineno-12-6" href="#__codelineno-12-6"></a><span class="hll"><span class="w">          </span><span class="nt">"inputs[0]"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-12-7" name="__codelineno-12-7" href="#__codelineno-12-7"></a><span class="w">            </span><span class="nt">"section"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-12-8" name="__codelineno-12-8" href="#__codelineno-12-8"></a><span class="hll"><span class="w">              </span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"directive"</span><span class="p">:</span><span class="w"> </span><span class="s2">"resolved"</span><span class="p">,</span><span class="w"> </span><span class="nt">"resolve_depth"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
+</span><a id="__codelineno-12-9" name="__codelineno-12-9" href="#__codelineno-12-9"></a><span class="w">            </span><span class="p">}</span>
+<a id="__codelineno-12-10" name="__codelineno-12-10" href="#__codelineno-12-10"></a><span class="w">          </span><span class="p">}</span>
+<a id="__codelineno-12-11" name="__codelineno-12-11" href="#__codelineno-12-11"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-12-12" name="__codelineno-12-12" href="#__codelineno-12-12"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-12-13" name="__codelineno-12-13" href="#__codelineno-12-13"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-12-14" name="__codelineno-12-14" href="#__codelineno-12-14"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-12-15" name="__codelineno-12-15" href="#__codelineno-12-15"></a><span class="p">}</span>
 </code></pre></div>
 <p>Use a reference path that exists in your entry; not every archive has a
-workflow or an input. The response keeps a reference at the requested path
-and adds its target under <code>uploads/&lt;upload-id&gt;/entries/&lt;entry-id&gt;/archive</code>.
-Follow that response-local path to inspect the target; do not assume it is
-inlined into <code>section</code>. See
-<a href="../../../reference/graph_api.html#archive-references">Reference &gt; Graph API &gt; Archive references</a>
-for resolution limits and response layout.</p>
-<p>For list indexing, glob filters, depth, and size limits, use
-<a href="../../../reference/graph_api.html#archive-selection-and-limits">Reference &gt; Graph API &gt; Archive selection and limits</a>.</p>
-<p>For schema definitions and their dependencies, use
-<a href="../../../reference/graph_api.html#schema-definitions">Reference &gt; Graph API &gt; Schema definitions</a>.</p>
-<h2 id="inspect-the-files-associated-with-an-entry">Inspect the files associated with an entry<a class="headerlink" href="#inspect-the-files-associated-with-an-entry" title="Permanent link">¶</a></h2>
-<p>Use <code>mainfile</code> beneath an entry to retrieve file information, not file content:</p>
-<div class="highlight"><pre><span></span><code><a id="__codelineno-10-1" name="__codelineno-10-1" href="#__codelineno-10-1"></a><span class="p">{</span>
-<a id="__codelineno-10-2" name="__codelineno-10-2" href="#__codelineno-10-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-10-3" name="__codelineno-10-3" href="#__codelineno-10-3"></a><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"mainfile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
-<a id="__codelineno-10-4" name="__codelineno-10-4" href="#__codelineno-10-4"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-10-5" name="__codelineno-10-5" href="#__codelineno-10-5"></a><span class="p">}</span>
+workflow or an input.</p>
+<p>The response puts a path in <code>section</code> rather than the referenced data itself.
+Follow that path from the top-level <code>uploads</code> key in the same response. In
+this example, the path ends in <code>outputs/0</code>, which selects the first output of
+the same workflow:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-13-1" name="__codelineno-13-1" href="#__codelineno-13-1"></a><span class="p">{</span>
+<a id="__codelineno-13-2" name="__codelineno-13-2" href="#__codelineno-13-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-3" name="__codelineno-13-3" href="#__codelineno-13-3"></a><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-4" name="__codelineno-13-4" href="#__codelineno-13-4"></a><span class="w">      </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-5" name="__codelineno-13-5" href="#__codelineno-13-5"></a><span class="w">        </span><span class="nt">"workflow2"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-6" name="__codelineno-13-6" href="#__codelineno-13-6"></a><span class="w">          </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
+<a id="__codelineno-13-7" name="__codelineno-13-7" href="#__codelineno-13-7"></a><span class="hll"><span class="w">            </span><span class="p">{</span><span class="nt">"section"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uploads/&lt;project-id&gt;/entries/&lt;entry-id&gt;/archive/workflow2/outputs/0"</span><span class="p">}</span>
+</span><a id="__codelineno-13-8" name="__codelineno-13-8" href="#__codelineno-13-8"></a><span class="w">          </span><span class="p">]</span>
+<a id="__codelineno-13-9" name="__codelineno-13-9" href="#__codelineno-13-9"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-13-10" name="__codelineno-13-10" href="#__codelineno-13-10"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-13-11" name="__codelineno-13-11" href="#__codelineno-13-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-13-12" name="__codelineno-13-12" href="#__codelineno-13-12"></a><span class="w">  </span><span class="p">},</span>
+<a id="__codelineno-13-13" name="__codelineno-13-13" href="#__codelineno-13-13"></a><span class="w">  </span><span class="nt">"uploads"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-14" name="__codelineno-13-14" href="#__codelineno-13-14"></a><span class="w">    </span><span class="nt">"&lt;project-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-15" name="__codelineno-13-15" href="#__codelineno-13-15"></a><span class="w">      </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-16" name="__codelineno-13-16" href="#__codelineno-13-16"></a><span class="w">        </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-17" name="__codelineno-13-17" href="#__codelineno-13-17"></a><span class="w">          </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-13-18" name="__codelineno-13-18" href="#__codelineno-13-18"></a><span class="hll"><span class="w">            </span><span class="nt">"workflow2"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-13-19" name="__codelineno-13-19" href="#__codelineno-13-19"></a><span class="w">              </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Example output"</span><span class="p">}]</span>
+<a id="__codelineno-13-20" name="__codelineno-13-20" href="#__codelineno-13-20"></a><span class="w">            </span><span class="p">}</span>
+<a id="__codelineno-13-21" name="__codelineno-13-21" href="#__codelineno-13-21"></a><span class="w">          </span><span class="p">}</span>
+<a id="__codelineno-13-22" name="__codelineno-13-22" href="#__codelineno-13-22"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-13-23" name="__codelineno-13-23" href="#__codelineno-13-23"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-13-24" name="__codelineno-13-24" href="#__codelineno-13-24"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-13-25" name="__codelineno-13-25" href="#__codelineno-13-25"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-13-26" name="__codelineno-13-26" href="#__codelineno-13-26"></a><span class="p">}</span>
 </code></pre></div>
-<p>Within <code>entries/&lt;entry-id&gt;/mainfile</code>, use the project-relative mainfile path
-as the key to read the file's <code>path</code>, <code>size</code> in bytes, and <code>m_is: File</code>.
-For a project directory listing, use <code>uploads/&lt;project-id&gt;/files</code> with a
+<p><strong>Related pages:</strong></p>
+<ul>
+<li><a href="../../../reference/graph_api.html#archive-references">Reference &gt; Graph API &gt; Archive references</a> — resolution limits and response layout.</li>
+<li><a href="../../../reference/graph_api.html#archive-selection-and-limits">Reference &gt; Graph API &gt; Archive selection and limits</a> — list indexing, glob filters, depth, and size limits.</li>
+<li><a href="../../../reference/graph_api.html#schema-definitions">Reference &gt; Graph API &gt; Schema definitions</a> — retrieving schema definitions and their dependencies.</li>
+</ul>
+<h2 id="inspect-the-files-associated-with-an-entry">Inspect the files associated with an entry<a class="headerlink" href="#inspect-the-files-associated-with-an-entry" title="Permanent link">¶</a></h2>
+<p>Use the Graph API to list a project's raw files or check a file's path and
+size without downloading it. For example, if you know an entry ID, request
+<code>mainfile</code> beneath the entry to inspect the raw file NOMAD starts from when
+processing that entry.</p>
+<p><code>request.json</code>:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-14-1" name="__codelineno-14-1" href="#__codelineno-14-1"></a><span class="p">{</span>
+<a id="__codelineno-14-2" name="__codelineno-14-2" href="#__codelineno-14-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-14-3" name="__codelineno-14-3" href="#__codelineno-14-3"></a><span class="hll"><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"mainfile"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
+</span><a id="__codelineno-14-4" name="__codelineno-14-4" href="#__codelineno-14-4"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-14-5" name="__codelineno-14-5" href="#__codelineno-14-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>The response groups the file's <code>path</code>, <code>size</code> in bytes, and <code>m_is</code> under its
+project-relative path. Example response fragment for a mainfile at the
+project root:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-15-1" name="__codelineno-15-1" href="#__codelineno-15-1"></a><span class="p">{</span>
+<a id="__codelineno-15-2" name="__codelineno-15-2" href="#__codelineno-15-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-15-3" name="__codelineno-15-3" href="#__codelineno-15-3"></a><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-15-4" name="__codelineno-15-4" href="#__codelineno-15-4"></a><span class="hll"><span class="w">      </span><span class="nt">"mainfile"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-15-5" name="__codelineno-15-5" href="#__codelineno-15-5"></a><span class="hll"><span class="w">        </span><span class="nt">"example.archive.json"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-15-6" name="__codelineno-15-6" href="#__codelineno-15-6"></a><span class="hll"><span class="w">          </span><span class="nt">"path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"example.archive.json"</span><span class="p">,</span>
+</span><a id="__codelineno-15-7" name="__codelineno-15-7" href="#__codelineno-15-7"></a><span class="hll"><span class="w">          </span><span class="nt">"size"</span><span class="p">:</span><span class="w"> </span><span class="mi">123</span><span class="p">,</span>
+</span><a id="__codelineno-15-8" name="__codelineno-15-8" href="#__codelineno-15-8"></a><span class="hll"><span class="w">          </span><span class="nt">"m_is"</span><span class="p">:</span><span class="w"> </span><span class="s2">"File"</span>
+</span><a id="__codelineno-15-9" name="__codelineno-15-9" href="#__codelineno-15-9"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-15-10" name="__codelineno-15-10" href="#__codelineno-15-10"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-15-11" name="__codelineno-15-11" href="#__codelineno-15-11"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-15-12" name="__codelineno-15-12" href="#__codelineno-15-12"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-15-13" name="__codelineno-15-13" href="#__codelineno-15-13"></a><span class="p">}</span>
+</code></pre></div>
+<p>For a project directory listing, use <code>uploads/&lt;project-id&gt;/files</code> with a
 directory path and pagination. The syntax is documented in
 <a href="../../../reference/graph_api.html#file-information">Reference &gt; Graph API &gt; File information</a>.
 To download the files themselves, follow
