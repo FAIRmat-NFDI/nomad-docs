@@ -1,8 +1,11 @@
 # How to administer a NOMAD Oasis
 
+!!! note "CLI rename planned for NOMAD 2.1"
+    This guide uses `nomad admin projects`, which replaces `nomad admin uploads` in NOMAD 2.1. On NOMAD 2.0 and earlier, use `nomad admin uploads` instead.
+
 ## Backups
 
-To backup your Oasis at least the file data and mongodb data needs to be saved. You determined the path to your file data (your uploads) during the installation. By
+To back up your Oasis, save at least your project files and MongoDB data. You configured the path to your project files during installation. By
 default all data is stored in a directory called `.volumes` that is created in the
 current working directory of your installation/docker-compose. This directory can be backed up like any other file backup (e.g. rsync).
 
@@ -23,7 +26,7 @@ docker exec nomad_oasis_mongo mongorestore /backup
 Now you still have to recreate the elasticsearch index:
 
 ```sh
-docker exec nomad_oasis_app python -m nomad.cli admin uploads index
+docker exec nomad_oasis_app python -m nomad.cli admin projects index
 ```
 
 ## Managing data with the CLI
@@ -34,18 +37,18 @@ The NOMAD command line interface (CLI) provides a few useful administrative func
 docker exec -ti nomad_oasis_app bash
 ```
 
-For example you can ls or remove uploads:
+For example, you can list or remove projects:
 
 ```sh
-nomad admin uploads ls
-nomad admin uploads rm -- <upload_id> <upload_id>
+nomad admin projects ls
+nomad admin projects rm -- <project_id_1> <project_id_2>
 ```
 
-You can also reset the processing (of "stuck") uploads and reprocess:
+If a project is stuck processing, you can reset its processing state and start it again:
 
 ```sh
-nomad admin uploads reset -- <upload_id>
-nomad admin uploads process -- <upload_id>
+nomad admin projects reset -- <project_id>
+nomad admin projects process -- <project_id>
 ```
 
 You can also use the CLI to wipe the whole installation:
@@ -54,33 +57,30 @@ You can also use the CLI to wipe the whole installation:
 nomad admin reset --i-am-really-sure
 ```
 
-### Upload commands
+### Project commands
 
-The `nomad admin uploads` group of CLI commands allow you to inspect and modify
-all or some uploads in your installation. Sub-commands include `ls`, `rm`,
-`chown`, `process` (see below), `index` (see below).
+Use `nomad admin projects` to inspect and modify projects in your installation.
+Subcommands include `ls`, `rm`, `chown`, `process` (see below), and `index` (see below).
 
-The command group takes many different parameters to target specific subsets of uploads.
-Here are a few examples:
+You can filter which projects a command acts on. For example:
 
 - `--unpublished`
 - `--published`
-- `--outdated` Select published uploads with older NOMAD versions than the current
-- `--processing-failure` Uploads with processing failures.
+- `--outdated` selects projects published with an older NOMAD version.
+- `--processing-failure` selects projects with processing failures.
 
-For a complete list refer to the [CLI reference documentation](../../reference/cli.md#nomad-admin-uploads).
+For a complete list, see the [CLI reference](../../reference/cli.md#nomad-admin-projects).
 
-Alternatively, you can use a list of upload IDs at the end of the command, e.g.:
+Alternatively, pass project IDs at the end of the command:
 
 ```sh
-```sh
-nomad admin uploads ls -- <id1> <id2>
+nomad admin projects ls -- <project_id_1> <project_id_2>
 ```
 
-If you have a list of ids (e.g. in a file), you could use `xargs`:
+If you have IDs in a file, you can use `xargs`:
 
 ```sh
-cat file_with_ids.txt | xargs nomad admin uploads ls --
+xargs nomad admin projects ls -- < file_with_ids.txt
 ```
 
 ### Re-processing
@@ -88,10 +88,10 @@ cat file_with_ids.txt | xargs nomad admin uploads ls --
 Processing includes the conversion of raw files into NOMAD entries. Files are parsed,
 normalizers are called, the processing results are stored, and the search index
 is updated. In certain scenarios (failed processing, [migration](migrate.md),
-changed plugins) might require that admins process certain uploads again.
+changed plugins) might require that admins process certain projects again.
 
 ```sh
-nomad admin uploads process
+nomad admin projects process
 ```
 
 ### Re-Indexing
@@ -99,8 +99,8 @@ nomad admin uploads process
 Each NOMAD entry is represented in NOMAD's search index. Only if an entry is in this
 index, you can find it via the search interface. Some changes between NOMAD versions
 (see also our [migration guide](migrate.md)), might require that
-you re-index all uploads.
+you reindex all projects.
 
 ```sh
-nomad admin uploads index
+nomad admin projects index
 ```
