@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -3916,6 +3916,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../../reference/built_in_eln_schemas.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Built-in ELN schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../../reference/cli.html" class="md-nav__link">
         
   
@@ -4362,17 +4390,18 @@
 </div>
 
 <p>The following sections refer to these steps and tell you which built-in schema and filename to use for each entry.</p>
+<p><strong>Related pages:</strong> <a href="../../reference/built_in_eln_schemas.html">Reference &gt; Built-in ELN schemas</a>.</p>
 <h3 id="create-a-substance-entry">Create a substance entry<a class="headerlink" href="#create-a-substance-entry" title="Permanent link">¶</a></h3>
 <p>Create an entry for the <strong>P3HT powder</strong>. Follow the steps in <a href="#create-eln-entries">Create ELN entries</a>: select <strong>Substance ELN</strong> as the built-in schema and enter <code>P3HT_powder</code> as the <strong>Filename</strong>.</p>
 <p>NOMAD creates and opens the entry. You can then fill in its fields and click <strong>SAVE</strong> to save your changes.</p>
-<p>NOMAD automatically fills in the <strong>substance name</strong> (from the filename), the <strong>Datetime</strong>, and the <strong>substance ID</strong>. You can edit these values if needed. Complete the substance entry as follows:</p>
+<p>NOMAD automatically fills in the <strong>Substance name</strong> (from the filename), the <strong>Datetime</strong>, and the <strong>Substance ID</strong>. You can edit these values if needed. Complete the substance entry as follows:</p>
 <ol>
-<li>Enter <code>Regioregular poly(3-hexylthiophene-2,5-diyl) powder for preparing P3HT solutions.</code> in the <strong>detailed substance description</strong> field. Optionally, add an image of the substance or its chemical structure to this field.</li>
+<li>Enter <code>Regioregular poly(3-hexylthiophene-2,5-diyl) powder for preparing P3HT solutions.</code> in the <strong>Detailed substance description</strong> field. Optionally, add an image of the substance or its chemical structure to this field.</li>
 <li>Click the <strong>(+)</strong> button next to the <strong>Tags</strong> field and enter <code>polymer</code>. Tags improve the searchability of your entries.</li>
 <li>Click the <strong>(+)</strong> button next to <strong>Pure substance</strong> under <strong>Subsections</strong>.</li>
-<li>Click <strong>CHANGE SCHEMA</strong> and select <strong>PubChem Pure Substance Section</strong>.</li>
-<li>Click the check mark (✓) next to <strong>CHANGE SCHEMA</strong> to confirm your selection.</li>
-<li>Enter <code>P3HT</code> in the <strong>substance name</strong> field.</li>
+<li>In the <strong>Section schema</strong> box, click the drop-down menu that shows <strong>PureSubstanceSection</strong> and select <strong>PubChem Pure Substance Section</strong>.</li>
+<li>Click <strong>CONFIRM</strong>.</li>
+<li>Enter <code>P3HT</code> in the <strong>Substance name</strong> field.</li>
 <li>Click <strong>SAVE</strong>.</li>
 </ol>
 <p>NOMAD searches PubChem for the substance name and fills in the other fields, e.g., <strong>Iupac name</strong>, <strong>Molecular formula</strong>, <strong>Molar mass</strong>, and <strong>Cas number</strong>. For <code>P3HT</code>, PubChem provides the data of its monomer, 3-hexylthiophene.</p>
@@ -4384,7 +4413,7 @@
 <li>Chloroform: <code>Chloroform</code></li>
 <li>Glass substrate: <code>Glass_substrate</code></li>
 </ul>
-<p>Include as many details as you like, e.g., a <strong>detailed substance description</strong> and <strong>Tags</strong>. For chloroform, add a <strong>Pure substance</strong> subsection with the <em>PubChem Pure Substance Section</em>, and enter <code>chloroform</code> as its <strong>substance name</strong>.</p>
+<p>Include as many details as you like, e.g., a <strong>Detailed substance description</strong> and <strong>Tags</strong>. For chloroform, add a <strong>Pure substance</strong> subsection with the <em>PubChem Pure Substance Section</em>, and enter <code>chloroform</code> as its <strong>Substance name</strong>.</p>
 </details>
 <hr>
 <h3 id="create-a-sample-entry">Create a sample entry<a class="headerlink" href="#create-a-sample-entry" title="Permanent link">¶</a></h3>
@@ -4392,14 +4421,14 @@
 <p>Fill in the fields of the sample entry in the same way as for the substance entry. In addition, reference the substance from which the thin film is made:</p>
 <ol>
 <li>Click the <strong>(+)</strong> button next to <strong>Components</strong> under <strong>Subsections</strong>.</li>
-<li>Click <strong>CHANGE SCHEMA</strong> and select <strong>SystemComponent</strong>.</li>
-<li>Click the check mark (✓) next to <strong>CHANGE SCHEMA</strong> to confirm your selection.</li>
+<li>In the <strong>Section schema</strong> box, click the drop-down menu that shows <strong>Component</strong> and select <strong>SystemComponent</strong>.</li>
+<li>Click <strong>CONFIRM</strong>.</li>
 <li>Click the pencil icon at the right end of the <strong>System</strong> field.</li>
 <li>Click <strong>This project</strong> in the <strong>Select section</strong> dialog to show only the entries of your project.</li>
 <li>Click <code>P3HT_powder.archive.json</code>, and then click <strong>Substance ELN (./data)</strong> below it.</li>
 <li>Click <strong>SAVE</strong>.</li>
 </ol>
-<p>The <strong>System</strong> field now references the <code>P3HT_powder</code> entry, and NOMAD fills in the <strong>component label</strong> with the substance name.</p>
+<p>The <strong>System</strong> field now references the <code>P3HT_powder</code> entry, and NOMAD fills in the <strong>Component label</strong> with the substance name.</p>
 <p>You can reference other entries in the same way wherever an ELN field refers to another entry, e.g., to instruments, samples, or input substances.</p>
 <details class="task">
 <summary>Create an ELN entry for a sample</summary>
@@ -4409,7 +4438,7 @@
 <hr>
 <h3 id="create-an-instrument-entry">Create an instrument entry<a class="headerlink" href="#create-an-instrument-entry" title="Permanent link">¶</a></h3>
 <p>Create an entry for the <strong>balance</strong> that is used to weigh the polymer powder. Follow the steps in <a href="#create-eln-entries">Create ELN entries</a>: select <strong>Instrument ELN</strong> as the built-in schema and enter <code>Balance</code> as the <strong>Filename</strong>.</p>
-<p>As for the substance entry, NOMAD has already filled in the <strong>name</strong>, the <strong>Datetime</strong>, and the <strong>ID</strong>. Fill in further fields, e.g., <strong>Description</strong> and <strong>Tags</strong>, and click <strong>SAVE</strong>.</p>
+<p>As for the substance entry, NOMAD has already filled in the <strong>Name</strong>, the <strong>Datetime</strong>, and the <strong>ID</strong>. Fill in further fields, e.g., <strong>Description</strong> and <strong>Tags</strong>, and click <strong>SAVE</strong>.</p>
 <details class="task">
 <summary>Create an ELN entry for an instrument</summary>
 <p>Create an ELN entry with the <em>Instrument ELN</em> schema for each of the following instruments. Use the given filenames:</p>
@@ -4422,11 +4451,11 @@
 <hr>
 <h3 id="create-a-process-entry">Create a process entry<a class="headerlink" href="#create-a-process-entry" title="Permanent link">¶</a></h3>
 <p>Create an entry for the <strong>preparation of the P3HT solution</strong> process. Follow the steps in <a href="#create-eln-entries">Create ELN entries</a>: select <strong>Material Processing ELN</strong> as the built-in schema and enter <code>Preparation_of_P3HT_solution</code> as the <strong>Filename</strong>.</p>
-<p>Enter the process start time in <strong>starting Time</strong> and complete additional fields, such as <strong>Location</strong>, <strong>Description</strong>, and <strong>Tags</strong>. Then reference the <code>Balance</code> entry as the instrument used to weigh the powder:</p>
+<p>Enter the process start time in <strong>Starting time</strong> and complete additional fields, such as <strong>Location</strong>, <strong>Description</strong>, and <strong>Tags</strong>. Then reference the <code>Balance</code> entry as the instrument used to weigh the powder:</p>
 <ol>
 <li>Click the <strong>(+)</strong> button next to <strong>Instruments</strong> under <strong>Subsections</strong>.</li>
-<li>Keep <strong>InstrumentReference</strong> and click the check mark (✓) next to <strong>CHANGE SCHEMA</strong> to confirm it.</li>
-<li>Reference the <code>Balance</code> entry in the <strong>instrument reference</strong> field, in the same way as you referenced the P3HT powder in the sample entry.</li>
+<li>In the <strong>Section schema</strong> box, keep <strong>InstrumentReference</strong> and click <strong>CONFIRM</strong>.</li>
+<li>Reference the <code>Balance</code> entry in the <strong>Instrument reference</strong> field, in the same way as you referenced the P3HT powder in the sample entry.</li>
 <li>Click <strong>SAVE</strong>, and then click <strong>data</strong> in the path at the top to return to the process.</li>
 </ol>
 <details class="task">
@@ -4445,24 +4474,24 @@
 <p>To add the steps:</p>
 <ol>
 <li>Click the <strong>(+)</strong> button next to <strong>Steps</strong> under <strong>Subsections</strong>.</li>
-<li>Enter <code>Weighing the powder</code> in the <strong>step name</strong> field.</li>
+<li>Enter <code>Weighing the powder</code> in the <strong>Step name</strong> field.</li>
 <li>Enter <code>minute</code> in the unit field next to <strong>Duration</strong>, select it from the list, and enter <code>5</code> as the duration.</li>
 <li>Click <strong>SAVE</strong>.</li>
 <li>Click <strong>data</strong> in the path at the top to return to the process, and add the other two steps in the same way: <code>Filling the solvent</code> with a duration of <code>2</code> minutes and <code>Mixing the solution</code> with a duration of <code>30</code> minutes.</li>
 </ol>
-<p>You can also fill in the <strong>starting time</strong> and a <strong>Comment</strong> for each step. If you enter a <strong>Duration</strong> for every step, NOMAD calculates the <strong>starting time</strong> of each step from the process <strong>starting Time</strong> and fills in the process <strong>ending time</strong>.</p>
+<p>You can also fill in the <strong>Starting time</strong> and a <strong>Comment</strong> for each step. If you enter a <strong>Duration</strong> for every step, NOMAD calculates the <strong>Starting time</strong> of each step from the process <strong>Starting time</strong> and fills in the process <strong>Ending time</strong>.</p>
 <p>NOMAD uses the steps to create a workflow graph. To view it, click the <strong>OVERVIEW</strong> tab of the entry and scroll down to the <strong>Workflow</strong> card. The process steps appear as tasks, and entries referenced under <strong>Samples</strong>, such as <code>P3HT_solution_in_CF</code>, appear as outputs.</p>
 <p><a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="images/built_in_templates_5.png" data-desc-position="bottom"><img alt="Workflow graph of the process entry with its three steps and the P3HT solution as output" src="images/built_in_templates_5.png"></a></p>
 <hr>
 <h3 id="create-a-measurement-entry">Create a measurement entry<a class="headerlink" href="#create-a-measurement-entry" title="Permanent link">¶</a></h3>
 <p>Create an entry for the <strong>optical absorption measurement</strong>. Follow the steps in <a href="#create-eln-entries">Create ELN entries</a>: select <strong>Measurement ELN</strong> as the built-in schema and enter <code>Optical_absorption_measurement</code> as the <strong>Filename</strong>.</p>
-<p>Complete the measurement fields, such as <strong>starting Time</strong>, <strong>Location</strong>, <strong>Description</strong>, and <strong>Tags</strong>. Then add the instrument and measurement result:</p>
+<p>Complete the measurement fields, such as <strong>Starting time</strong>, <strong>Location</strong>, <strong>Description</strong>, and <strong>Tags</strong>. Then add the instrument and measurement result:</p>
 <ol>
 <li>Click the <strong>(+)</strong> button next to <strong>Instruments</strong> under <strong>Subsections</strong>.</li>
-<li>Keep <strong>InstrumentReference</strong> and click the check mark (✓) next to <strong>CHANGE SCHEMA</strong>.</li>
-<li>Reference the <code>Optical_spectrometer</code> entry from the instrument task in the <strong>instrument reference</strong> field, in the same way as you referenced entries before, and click <strong>SAVE</strong>.</li>
+<li>In the <strong>Section schema</strong> box, keep <strong>InstrumentReference</strong> and click <strong>CONFIRM</strong>.</li>
+<li>Reference the <code>Optical_spectrometer</code> entry from the instrument task in the <strong>Instrument reference</strong> field, in the same way as you referenced entries before, and click <strong>SAVE</strong>.</li>
 <li>Click <strong>data</strong> in the path at the top, and then click the <strong>(+)</strong> button next to <strong>Results</strong>.</li>
-<li>Enter <code>Absorption spectrum</code> in the <strong>name</strong> field and <code>Absorption maximum at 552 nm.</code> in the <strong>Result</strong> field. You can also add images to the <strong>Result</strong> field.</li>
+<li>Enter <code>Absorption spectrum</code> in the <strong>Name</strong> field and <code>Absorption maximum at 552 nm.</code> in the <strong>Result</strong> field. You can also add images to the <strong>Result</strong> field.</li>
 <li>Click <strong>SAVE</strong>.</li>
 </ol>
 <hr>
@@ -4477,7 +4506,7 @@
 <li>Click <strong>SAVE</strong>.</li>
 <li>Click <strong>data</strong> in the path at the top, and add a second step for <code>Optical_absorption_measurement</code> in the same way.</li>
 </ol>
-<p>NOMAD fills in the <strong>step name</strong>, the <strong>starting time</strong>, and the <strong>activity ID</strong> of each step from the referenced entry.</p>
+<p>NOMAD fills in the <strong>Step name</strong>, the <strong>Starting time</strong>, and the <strong>Activity ID</strong> of each step from the referenced entry.</p>
 <hr>
 <h2 id="explore-and-search-your-eln">Explore and search your ELN<a class="headerlink" href="#explore-and-search-your-eln" title="Permanent link">¶</a></h2>
 <!-- TODO consider changing this admonition to a download button -->
@@ -4598,7 +4627,7 @@
       <script id="__config" type="application/json">{"annotate": null, "base": "../..", "features": ["navigation.path", "navigation.footer", "navigation.top", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../../create-image-sliders.js"></script>
       

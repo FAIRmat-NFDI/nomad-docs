@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -722,6 +722,23 @@
       
     </span>
   </a>
+  
+    <nav class="md-nav" aria-label="Publish your project">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#include-entries-of-other-projects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Include entries of other projects
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
   
 </li>
       
@@ -3933,6 +3950,34 @@
   
   
     <li class="md-nav__item">
+      <a href="../reference/built_in_eln_schemas.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Built-in ELN schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="../reference/cli.html" class="md-nav__link">
         
   
@@ -4230,6 +4275,23 @@
     </span>
   </a>
   
+    <nav class="md-nav" aria-label="Publish your project">
+      <ul class="md-nav__list">
+        
+          <li class="md-nav__item">
+  <a href="#include-entries-of-other-projects" class="md-nav__link">
+    <span class="md-ellipsis">
+      
+        Include entries of other projects
+      
+    </span>
+  </a>
+  
+</li>
+        
+      </ul>
+    </nav>
+  
 </li>
       
         <li class="md-nav__item">
@@ -4336,6 +4398,7 @@
 <li>Upload raw research data files to NOMAD and organize them using projects</li>
 <li>View the entries that NOMAD generates from your files and check their processing status</li>
 <li>Share projects with collaborators and manage access permissions</li>
+<li>Collect entries from several projects in a single new project</li>
 <li>Publish projects and understand the role of embargoes</li>
 <li>Assign a Digital Object Identifier (DOI) to your published project</li>
 </ol>
@@ -4768,6 +4831,33 @@ In the following examples, you will learn how to upload a raw file from a SPECS 
 </div>
 
 <p>If you publish the project with an embargo, its files and entries remain accessible only to you and the users with whom you shared it. Selected metadata remain publicly visible. You can lift the embargo before its scheduled end date by selecting <strong>LIFT EMBARGO</strong>.</p>
+<h3 id="include-entries-of-other-projects">Include entries of other projects<a class="headerlink" href="#include-entries-of-other-projects" title="Permanent link">¶</a></h3>
+<p>When the data behind a publication spans several projects, you can bring their entries together in a single project and publish them as a collection.</p>
+<p>In this exercise, you’ll include the entries from your tutorial project in a new collection project. Follow the steps in <a href="#create-a-new-project">Create a new project</a> and name the new project <code>My first NOMAD collection</code>. Then open the <strong>OVERVIEW</strong> tab of your original tutorial project and copy the value under <strong>Project ID</strong>. You’ll use this ID to add its entries to the collection.</p>
+<p><strong>Use the arrow buttons ⬅️➡️ below to follow the steps for adding entries from your tutorial project to the new project.</strong></p>
+<div class="image-slider" id="slider6">
+    <div class="nav-arrow left" id="prev6">←</div>
+    <a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="images/upload_publish_23.png" data-desc-position="bottom"><img src="images/upload_publish_23.png" alt="Click the arrow next to NEW ENTRY, then Include entries from other projects" class="active"></a>
+    <a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="images/upload_publish_24.png" data-desc-position="bottom"><img src="images/upload_publish_24.png" alt="Paste the ID of your project, select it, then click NEXT"></a>
+    <a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="images/upload_publish_25.png" data-desc-position="bottom"><img src="images/upload_publish_25.png" alt="Check the result, then click SAVE"></a>
+    <a class="glightbox" data-type="image" data-width="auto" data-height="auto" href="images/upload_publish_26.png" data-desc-position="bottom"><img src="images/upload_publish_26.png" alt="The included entries appear in the ENTRIES tab"></a>
+    <div class="nav-arrow right" id="next6">→</div>
+</div>
+
+<p>To include entries from more projects, add each of them under <strong>Add a project</strong> before you click <strong>NEXT</strong>.</p>
+<p>The entries from your tutorial project now appear in the <strong>ENTRIES</strong> tab of the <code>My first NOMAD collection</code> project. Each has an <strong>included</strong> label in the <strong>Included</strong> column.</p>
+<details class="info">
+<summary>How included entries work</summary>
+<ul>
+<li>You can include entries from projects you own or that are shared with you.</li>
+<li>Included entries are not copied or moved to the destination project. They can only be edited in their original project.</li>
+<li>Only entries can be included. Files from which NOMAD does not generate an entry, e.g., the PDF and image files in your original tutorial project, are not included.</li>
+<li>NOMAD includes the entries that exist in the original project when you click <strong>SAVE</strong>. To include entries added later, reopen <strong>Include entries from other projects</strong> and click <strong>SAVE</strong> again.</li>
+<li>You can publish the collection once all included entries are published and free of embargo. If any entries are unpublished or under embargo, NOMAD shows a warning when you click <strong>NEXT</strong>. You can still click <strong>SAVE</strong> and publish the collection later.</li>
+</ul>
+</details>
+<p>To publish the new project, follow the publishing steps above. You can then assign it a single DOI for all of its entries, as described in the next section.</p>
+<p>For more details, see <a href="../howto/manage/gui/upload.html#include-entries-from-other-projects">How-to guides &gt; ... &gt; Include entries from other projects</a>.</p>
 <h2 id="assign-a-doi-to-your-project">Assign a DOI to your project<a class="headerlink" href="#assign-a-doi-to-your-project" title="Permanent link">¶</a></h2>
 <p>After publishing your project, you can assign it a Digital Object Identifier (DOI). The DOI provides a persistent identifier for citing and referencing the project.</p>
 <div class="admonition warning">
@@ -4880,7 +4970,7 @@ In the following examples, you will learn how to upload a raw file from a SPECS 
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.footer", "navigation.top", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../create-image-sliders.js"></script>
       
