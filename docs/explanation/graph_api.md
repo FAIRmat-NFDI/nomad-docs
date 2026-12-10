@@ -18,7 +18,7 @@ specifies where to start, which relationships to follow, and which fields to
 return. Each resource you can navigate to, such as a project or entry, is a
 *node* in the graph.
 
-In this request, `uploads` is the API name for the project collection.
+In the following request, `uploads` is the API name for the project collection.
 `<project-id>` selects a project, and the nested `entries` key follows the
 relationship to entries in that project. `<entry-id>` selects one of them.
 At the end of each path, `"*"` as a value asks NOMAD to return the named field.
