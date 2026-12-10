@@ -21,7 +21,7 @@
       
       
       <link rel="icon" href="../assets/favicon.png">
-      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.0">
+      <meta name="generator" content="mkdocs-1.6.1, mkdocs-material-9.8.2">
     
     
       
@@ -3925,6 +3925,34 @@
   
   
     <li class="md-nav__item">
+      <a href="built_in_eln_schemas.html" class="md-nav__link">
+        
+  
+  
+  <span class="md-ellipsis">
+    
+  
+    Built-in ELN schemas
+  
+
+    
+  </span>
+  
+  
+
+      </a>
+    </li>
+  
+
+              
+            
+              
+                
+  
+  
+  
+  
+    <li class="md-nav__item">
       <a href="cli.html" class="md-nav__link">
         
   
@@ -4429,17 +4457,18 @@ account. Selecting a scope does not grant additional access.</p>
 </tr>
 </tbody>
 </table>
-<p>The corresponding environment variables are:</p>
+<p>Set the client configuration through these environment variables:</p>
 <ul>
-<li><code>NOMAD_CLIENT_URL</code> for the API base URL, such as
+<li><code>NOMAD__CLIENT__URL</code> for <code>client.url</code>, the API base URL, such as
   <code>https://nomad-lab.eu/develop/backend/api</code>.</li>
-<li><code>NOMAD_CLIENT_ACCESS_TOKEN</code> for a bearer token, including a personal access
-  token.</li>
+<li><code>NOMAD__CLIENT__ACCESS_TOKEN</code> for <code>client.access_token</code>, a bearer token that
+  can be a personal access token.</li>
 </ul>
-<p>An explicit <code>url</code> overrides <code>NOMAD_CLIENT_URL</code>. <code>ArchiveQuery</code> reads the token
-from the client configuration populated by <code>NOMAD_CLIENT_ACCESS_TOKEN</code>.
-Password-based credentials are instead supplied through the <code>username</code> and
-<code>password</code> constructor arguments.</p>
+<p>An explicit <code>url</code> overrides the configured URL. <code>ArchiveQuery</code> reads the bearer
+token from the client configuration. Supply password-based credentials through
+the <code>username</code> and <code>password</code> constructor arguments instead.</p>
+<p>See <a href="config.html#setting-configuration-through-environment-variables">setting configuration through environment variables</a>
+for the naming rules and legacy syntax.</p>
 <h2 id="request-and-batching-controls">Request and batching controls<a class="headerlink" href="#request-and-batching-controls" title="Permanent link">¶</a></h2>
 <table>
 <thead>
@@ -4669,7 +4698,7 @@ directly with your preferred dataframe library.</p>
       <script id="__config" type="application/json">{"annotate": null, "base": "..", "features": ["navigation.path", "navigation.footer", "navigation.top", "content.code.copy", "content.code.annotate", "content.tabs.link"], "search": "../assets/javascripts/workers/search.a7633da7.min.js", "tags": null, "translations": {"clipboard.copied": "Copied to clipboard", "clipboard.copy": "Copy to clipboard", "search.result.more.one": "1 more on this page", "search.result.more.other": "# more on this page", "search.result.none": "No matching documents", "search.result.one": "1 matching document", "search.result.other": "# matching documents", "search.result.placeholder": "Type to start searching", "search.result.term.missing": "Missing", "select.version": "Select version"}, "version": {"provider": "mike"}}</script>
     
     
-      <script src="../assets/javascripts/bundle.c21346df.min.js"></script>
+      <script src="../assets/javascripts/bundle.a5f9d56c.min.js"></script>
       
         <script src="../create-image-sliders.js"></script>
       
