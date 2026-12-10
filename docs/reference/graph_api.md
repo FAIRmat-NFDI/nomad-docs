@@ -320,6 +320,6 @@ that every requested archive, file, reference, or definition was retrieved.
 
 ## Related pages
 
-- {{ nav_link("howto/manage/program/graph_api.md", breadcrumb=True) }} — common retrieval tasks and a complete Python example.
+- {{ nav_link("howto/manage/program/graph_api.md", breadcrumb=True) }} — common retrieval tasks and example requests.
 - {{ nav_link("explanation/graph_api.md", breadcrumb=True) }} — why resource paths, field selection, and response assembly differ.
 - {{ nav_link("reference/api.md", breadcrumb=True) }} — shared API conventions and entry-search syntax.
