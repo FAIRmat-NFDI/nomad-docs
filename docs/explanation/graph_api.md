@@ -108,7 +108,7 @@ scientific quantities. If you already know the entry ID, select it directly
 instead of enumerating a filtered page. All three approaches respect access
 permissions.
 
-**Related pages:** [How-to guides > ... > Make Graph API calls > List entries in a project](../howto/manage/program/graph_api.md#list-entries-in-a-project);
+**Related pages:** [How-to guides > ... > Make Graph API calls > Retrieve entries in a project](../howto/manage/program/graph_api.md#list-entries-in-a-project);
 [Reference > Graph API > Collection queries and pagination](../reference/graph_api.md#collection-queries-and-pagination).
 
 ## Finding entries and reading their archives
