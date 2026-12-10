@@ -78,6 +78,11 @@ benefit of a proposed structural change.
   state what was moved, replaced, or deliberately retired. Check affected links
   and useful anchors; add redirects or update callers as appropriate. Do not
   retain obsolete content or compatibility anchors without a reader benefit.
+- For substantial documentation revisions, include a concise content-change
+  report in the handoff: additions, moves, and deletions with source/destination
+  pages or headings, reasons for removals, and changed technical claims or
+  caveats. Check it against the actual diff. Scale it to the change; routine
+  corrections do not need an audit, and a separate report file is not required.
 - Follow the writing guide for navigation coverage, `not_in_nav`, and asset
   placement. Keep authoring-only material outside the published `docs/` tree.
 - Choose visuals for clarity and maintainability, not for format purity. Prefer

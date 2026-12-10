@@ -32,6 +32,13 @@ docs are deployed again.
 
 When contributing, please check the <a href="https://github.com/FAIRmat-NFDI/nomad-docs/blob/main/docs/writing_guide.md" target="_blank" rel="noopener">writing guide</a> for best practices.
 
+### AI usage guide
+
+AI assistance is welcome when used with care and according to the best
+practices in the [AI usage guide](docs/ai_usage_guide.md). The guide covers
+providing context, checking generated content, and reviewing your own changes
+before asking others for review.
+
 ---
 
 ## Running the Docs Server Locally
