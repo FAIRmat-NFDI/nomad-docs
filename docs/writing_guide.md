@@ -57,6 +57,10 @@ text, grouping, or breadcrumb supplies the missing context.
 
 If the referenced section belongs to the current page, drop the global path, i.e., `[Search Interface & Filters](<path-to-referenced-section>)`.
 
+**Glossary definitions in prose.** When linking a term to its glossary
+definition, use the term itself as the link text instead of the path hierarchy.
+For example, from an Explanation page: `[projects](../reference/glossary.md#project)`.
+
 **Related pages.** Use a `## Related pages` section at the end of a page for
 cross-links that apply to the page as a whole. List each page separately and
 use the standardized path-style link names described above. For example:

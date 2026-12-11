@@ -1,29 +1,68 @@
 # Graph API traversal and responses
 
-Suppose you know the IDs of a project and one of its entries. To retrieve
-both the project name and the entry's mainfile path, you could make separate
-REST requests for the project and the entry. The Graph API lets you select
-those two values in one request by following the relationship from the
-project to its entry.
+With normal REST requests, you might want to search for entries first and then
+look up details about their projects in a separate request. The Graph API lets
+you choose which entries to retrieve and which fields to return from them and
+their related resources in one request. For example, you can find entries in
+projects created after a given date and return the project name and selected
+archive fields for each match.
 
-Use an ordinary REST endpoint for a straightforward lookup, such as getting
-the project details alone. Use the Graph API when you need specific fields
-from related resources. For bulk archive retrieval and analysis with
-schema-aware Python objects, use `ArchiveQuery`.
+!!! tip
+    - Use the REST API for straightforward lookups, such as getting a project's
+      details.
+    - Use the Graph API to retrieve selected fields from related resources in
+      one request.
+    - Use `ArchiveQuery` for bulk archive retrieval or analysis with
+      schema-aware Python objects. See
+      {{ nav_link("howto/manage/program/archive_query.md", breadcrumb=True) }}
+      for examples and
+      {{ nav_link("reference/archive_query.md", breadcrumb=True) }} for client
+      options.
 
-## Selection and response assembly are related but distinct
+## Navigating the graph structure
 
-A graph request is the nested JSON body sent to `POST /graph/query`. It
-specifies where to start, which relationships to follow, and which fields to
-return. Each resource you can navigate to, such as a project or entry, is a
-*node* in the graph.
+In a graph API, the graph is a model of how objects are connected. In NOMAD,
+those objects are resources such as projects and entries. A request can follow
+their connections to retrieve related data.
 
-In the following request, `uploads` is the API name for the project collection.
-`<project-id>` selects a project, and the nested `entries` key follows the
-relationship to entries in that project. `<entry-id>` selects one of them.
-At the end of each path, `"*"` as a value asks NOMAD to return the named field.
+In the diagram below, the boxes represent NOMAD resources, and each arrow is labeled
+with the JSON key that reaches a related resource. For example, nesting
+`entries` under a project follows the relationship from that project to the
+entries it contains.
 
-```json
+<figure markdown style="width: 100%">
+
+```mermaid
+flowchart TD
+    accTitle: Selected relationships between NOMAD resources
+    accDescr: A project connects to its entries and files. An entry connects to its stored archive and indexed metadata.
+    Project["Project"] -->|entries| Entry["Entry"]
+    Project -->|files| Files["Project files"]
+    Entry -->|archive| Archive["Stored archive"]
+    Entry -->|metadata| Metadata["Indexed metadata"]
+```
+
+<figcaption>The example below follows <code>entries</code>. The other arrows show paths to a project's files, an entry's stored archive, and its indexed metadata.</figcaption>
+</figure>
+
+**Related pages:** [Reference > Graph API > Resources and traversal keys](../reference/graph_api.md#resources-and-traversal-keys).
+
+## How a graph request shapes its response
+
+The Graph API accepts a nested JSON body at `POST /graph/query`. The body
+specifies where NOMAD starts, which relationships it follows, and which fields
+it returns.
+
+In the request below, `uploads` is the API key for
+[projects](../reference/glossary.md#project).
+`<project-id>` identifies the project, and `<entry-id>` identifies one of its
+entries under `entries`.
+
+When a field is set to `"*"` in the request, NOMAD returns that field's value.
+In this example, `"upload_name": "*"` returns the project's name, and
+`"mainfile_path": "*"` returns the entry's mainfile path.
+
+```json hl_lines="5"
 {
   "uploads": {
     "<project-id>": {
@@ -57,73 +96,75 @@ mainfile path appears under the selected entry:
 }
 ```
 
-Here the IDs and field paths determine what NOMAD retrieves and where the
-values appear. The request names API resources, not storage systems. To
-select records by criteria rather than by ID, use a collection's
-`m_request.query` filter; it applies before field selection. Paginated
-collections can add `m_response` with page information, and resolving
-references or retrieving schema definitions can add data outside the
-selected paths.
+A field can appear at different paths in the response depending on where the
+request starts. For example, the project name appears at
+`uploads/<project-id>/upload_name` when starting from the project, or at
+`entries/<entry-id>/upload/upload_name` when starting from one of its entries.
+The request must use a supported path. For example, changing `upload_name` to
+`project_name` in the request does not rename the field in the response.
 
-Selecting fields across related resources is similar to GraphQL. NOMAD uses
-its own JSON format, not the GraphQL query language, and can select fields
-defined by the schema of a particular archive.
+## Selecting resources and fields
 
-## Data sources and relationships
-
-In the example above, the `entries` key under `<project-id>` follows a
-relationship from the project to its entries. The arrow shows that step in
-the request. In contrast, `upload_name` and `mainfile_path` select values
-from the project and entry; they do not lead to another resource.
-
-<figure markdown style="width: 100%">
-
-```mermaid
-flowchart LR
-    Project["Project"] -->|entries| Entry["Entry"]
-```
-
-<figcaption>The <code>entries</code> key connects the selected project to the entry in the example.</figcaption>
-</figure>
-
-Other relationships lead to different kinds of data about the same entry.
-For example, the entry's processing record tracks whether processing is
-complete, while following `archive` retrieves its processed data. The
-[Reference > Graph API > Resources and traversal keys](../reference/graph_api.md#resources-and-traversal-keys)
-lists the other paths, including those for files, datasets, and definitions.
-
-## Choosing records and choosing fields
+A graph request makes two separate choices: which resources to retrieve and
+which fields to return from those resources.
 
 Suppose you know the project's ID but want the mainfile paths of several
 entries whose IDs you do not know. Use `"*"` as a key under the project's
 `entries` to apply the same field selection to each entry on the current
 page. Within that selection, `"mainfile_path": "*"` asks for the field's
-value. The two asterisks do different jobs.
+value.
 
-If you only want entries handled by a particular parser, use
-`m_request.query` on that collection to filter the records before selecting
-their fields. The available filters depend on the collection: a project's
-entries can be filtered by parser name, while `search` can filter by indexed
-scientific quantities. If you already know the entry ID, select it directly
-instead of enumerating a filtered page. All three approaches respect access
-permissions.
+When a key represents a group of resources, such as a project's `entries`,
+`m_request.query` can narrow which resources match before the request selects
+their fields. For example, a project's entries can be filtered to those handled
+by a particular parser, while `search` can filter by indexed scientific
+quantities. If you already know the entry ID, select it directly instead of
+enumerating a filtered page. Access permissions apply regardless of how the
+request selects resources.
 
 **Related pages:** [How-to guides > ... > Make Graph API calls > Retrieve entries in a project](../howto/manage/program/graph_api.md#list-entries-in-a-project);
 [Reference > Graph API > Collection queries and pagination](../reference/graph_api.md#collection-queries-and-pagination).
 
-## Finding entries and reading their archives
+## Search index and stored archives
 
-Use `search` to find entries based on information in the Elasticsearch
-index, such as a material's chemical formula. The root `search` key runs an
-entry search and returns a page of hits keyed by entry ID. It does not search
-arbitrary archive contents. If you already know the entry ID and only want
-its indexed metadata, you can get it through `entries/<entry-id>/metadata`
-without running a separate search.
+NOMAD's search index (Elasticsearch) contains metadata and scientific fields
+that can be used to find entries. An entry's stored archive contains its
+processed data, organized by its schema, including fields that may not be
+indexed.
 
-Indexed fields can be nested. For example, if the index contains a reduced
-chemical formula for that entry, the following selection returns it under
-`metadata/results/material/chemical_formula_reduced`. The same `results`
-selection can be used within a search hit.
+Which fields are indexed depends on the deployment and its installed schema
+packages. To look up the searchable fields on your deployment, see
+[How-to guides > ... > Make Graph API calls > Find entries by metadata and retrieve selected data](../howto/manage/program/graph_api.md#find-entries-by-metadata-and-retrieve-selected-data).
+
+A `search` request returns a page of hits keyed by entry ID. On NOMAD Central,
+the following request finds public entries with a reduced chemical formula
+of `Si` and selects that same field to return:
+
+```json hl_lines="6 12"
+{
+  "search": {
+    "m_request": {
+      "query": {
+        "owner": "public",
+        "query": {"results.material.chemical_formula_reduced": "Si"},
+        "pagination": {"page_size": 1}
+      }
+    },
+    "*": {
+      "results": {
+        "material": {"chemical_formula_reduced": "*"}
+      }
+    }
+  }
+}
+```
+
+The response contains up to one hit, with the formula under
+`search/<entry-id>/results/material/chemical_formula_reduced`.
+
+If the entry ID is already known, `entries/<entry-id>/metadata` reads its
+indexed fields without a separate `search` request. The following request
+selects the same nested formula field:
 
 ```json
 {
@@ -139,67 +180,57 @@ selection can be used within a search hit.
 }
 ```
 
-Use the archive when you need the processed data organized by the entry's
-schema, including quantities that are not indexed. If you start from a
-search hit, follow `search/<entry-id>/entry/archive`: `entry` takes you
-from the hit to the entry that owns the archive. If you start from a known
-entry, you are already there, so use `entries/<entry-id>/archive` directly.
+For the selected entry, the formula appears in the response under
+`entries/<entry-id>/metadata/results/material/chemical_formula_reduced`.
+
+Both examples read the search index. Stored archives are reached through a
+different path. A search hit links to its entry, which in turn links to the
+archive. That's why `search/<entry-id>/entry/archive` includes `entry`. A
+request that starts at the entry reaches the archive directly through
+`entries/<entry-id>/archive`.
 
 The two paths `entries/<entry-id>/metadata` and
 `entries/<entry-id>/archive/metadata` use different sources even when some of
-their fields have the same names. Finding an entry in the index does not
-guarantee permission to read its archive or raw files.
+their fields have the same names. Access can also differ. For example, a
+published entry under embargo can appear in search results even if you don't
+have access to its archive or raw files.
 
 **Related pages:** [Reference > Graph API > Search-index queries](../reference/graph_api.md#search-index-queries).
 
-## Archive references can expand the response
+## Resolving archive references
 
-An archive reference points to data elsewhere in the same archive or in
-another entry. For example, a workflow input can refer to an output defined
-elsewhere in the workflow. Use plain retrieval if you only need the
-reference as stored. If you also need the referenced data, request
-`directive: resolved` to retrieve it in the same response.
-
-In this example response, the request started at `entries`. The input's
-`section` is still a string, but it now tells you where to find the output
-in the response. Start at the top-level `uploads` key and follow the path;
-the last segment, `0`, selects the first item in `outputs`.
+In the examples above, a `"*"` value is shorthand for setting
+`"directive": "plain"` in the field's `m_request` object. It asks NOMAD to return that field's value. The expanded form is:
 
 ```json
 {
-  "entries": {
-    "<entry-id>": {
-      "archive": {
-        "workflow2": {
-          "inputs": [
-            {"section": "uploads/<project-id>/entries/<entry-id>/archive/workflow2/outputs/0"}
-          ]
-        }
-      }
-    }
-  },
-  "uploads": {
-    "<project-id>": {
-      "entries": {
-        "<entry-id>": {
-          "archive": {
-            "workflow2": {
-              "outputs": [{"name": "Example target"}]
-            }
-          }
-        }
-      }
-    }
+  "<field>": {
+    "m_request": {"directive": "plain"}
   }
 }
 ```
 
-This path is not a URL: reading the target does not require another HTTP
-request. If several references point to the same target, they can point to
-one copy in the response. A target can still be missing because of access
-restrictions or retrieval limits.
+However, an archive can not only contain data values but also references that point to data
+elsewhere in the same archive or in another entry's archive.
+For a reference field, plain retrieval returns the stored reference as a
+string in the response field, without fetching the data it points to.
 
-**Related pages:** [Reference > Graph API > Archive references](../reference/graph_api.md#archive-references).
+With `"directive": "resolved"` in the same `m_request` object, NOMAD also
+returns the referenced data and rewrites the reference to point to it within
+the same response.
+
+NOMAD puts the referenced data under the top-level `uploads` key, even when
+the request starts at a different key. This lets multiple references point
+to one copy rather than repeating the data at each reference.
+
+If the target is missing or you don't have access to it, NOMAD returns the
+original reference string without adding the target under `uploads`. Check
+`m_errors` in the archive portion of the response for an `ARCHIVEERROR`
+explaining why. If the request reaches its `resolve_depth` limit, NOMAD
+leaves further references unresolved without reporting an error.
+
+**Related pages:** [How-to guides > ... > Make Graph API calls > Follow an archive reference](../howto/manage/program/graph_api.md#follow-an-archive-reference);
+[Reference > Graph API > Archive references](../reference/graph_api.md#archive-references).
 
 ## Related pages
 
