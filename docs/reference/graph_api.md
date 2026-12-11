@@ -57,11 +57,20 @@ archive rather than just its explicitly named children.
 | Entry processing record | `metadata` | The entry's indexed metadata, not its stored archive metadata. |
 | Entry processing record | `archive` | The stored archive. |
 | Entry processing record | `mainfile` | Mainfile information from the project's raw files. |
-| Search hit | `entry` | The corresponding entry processing record. |
+| Indexed metadata (search hit or an entry's `metadata`) | `entry` | The corresponding entry processing record. |
 | Raw file | `entry` | The associated entry processing record, if the file is recognized as a mainfile. |
 | User | `uploads`, `entries`, `datasets` | Collections associated with that user, subject to permissions. |
 | Dataset | `entries` | Entry processing records belonging to the dataset, subject to permissions. |
 | Archive section | `m_def` | Its metainfo definition. |
+
+To select fields for records in a collection such as `entries`, use a record
+ID or a collection selector. Single-resource keys such as `upload`, `archive`,
+and `metadata` do not require another ID.
+
+`uploads` is the backend resource for GUI projects. `datasets` is a separate
+API resource for collections of entries. The REST API supports dataset
+creation and, where DOI services are configured, DOI assignment. The current
+GUI no longer creates datasets; it uses projects with included entries instead.
 
 `users/me` identifies the authenticated user. For example,
 `{"users": {"me": {"uploads": {"*": {"upload_name": "*"}}}}}`
@@ -251,7 +260,9 @@ can fetch further references and create a much larger response.
 
 ## Schema definitions
 
-`m_def` beneath an archive section retrieves its definition. For example:
+Subsection names navigate an archive's section hierarchy. `m_def` retrieves
+the definition of the section where it is requested, not just the archive
+root. For example:
 
 ```json
 {

@@ -434,3 +434,4 @@ To download the files themselves, follow
 - {{ nav_link("reference/graph_api.md", breadcrumb=True) }} — resources, selectors, filters, references, definitions, and errors, including `users/me`.
 - {{ nav_link("howto/manage/program/api.md", breadcrumb=True) }} — direct REST requests without graph traversal.
 - {{ nav_link("howto/manage/program/archive_query.md", breadcrumb=True) }} — bulk archive retrieval and schema-aware Python objects.
+- {{ nav_link("reference/archive_query.md", breadcrumb=True) }} — `ArchiveQuery` options and behavior.
