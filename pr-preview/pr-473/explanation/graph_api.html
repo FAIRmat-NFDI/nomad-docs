@@ -3242,10 +3242,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#selection-and-response-assembly-are-related-but-distinct" class="md-nav__link">
+  <a href="#navigating-the-graph-structure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Selection and response assembly are related but distinct
+        Navigating the graph structure
       
     </span>
   </a>
@@ -3253,10 +3253,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-sources-and-relationships" class="md-nav__link">
+  <a href="#how-a-graph-request-shapes-its-response" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data sources and relationships
+        How a graph request shapes its response
       
     </span>
   </a>
@@ -3264,10 +3264,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#choosing-records-and-choosing-fields" class="md-nav__link">
+  <a href="#selecting-resources-and-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing records and choosing fields
+        Selecting resources and fields
       
     </span>
   </a>
@@ -3275,10 +3275,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#finding-entries-and-reading-their-archives" class="md-nav__link">
+  <a href="#search-index-and-stored-archives" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Finding entries and reading their archives
+        Search index and stored archives
       
     </span>
   </a>
@@ -3286,10 +3286,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#archive-references-can-expand-the-response" class="md-nav__link">
+  <a href="#resolving-archive-references" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Archive references can expand the response
+        Resolving archive references
       
     </span>
   </a>
@@ -4048,10 +4048,10 @@
     <ul class="md-nav__list" data-md-component="toc" data-md-scrollfix="">
       
         <li class="md-nav__item">
-  <a href="#selection-and-response-assembly-are-related-but-distinct" class="md-nav__link">
+  <a href="#navigating-the-graph-structure" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Selection and response assembly are related but distinct
+        Navigating the graph structure
       
     </span>
   </a>
@@ -4059,10 +4059,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#data-sources-and-relationships" class="md-nav__link">
+  <a href="#how-a-graph-request-shapes-its-response" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Data sources and relationships
+        How a graph request shapes its response
       
     </span>
   </a>
@@ -4070,10 +4070,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#choosing-records-and-choosing-fields" class="md-nav__link">
+  <a href="#selecting-resources-and-fields" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Choosing records and choosing fields
+        Selecting resources and fields
       
     </span>
   </a>
@@ -4081,10 +4081,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#finding-entries-and-reading-their-archives" class="md-nav__link">
+  <a href="#search-index-and-stored-archives" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Finding entries and reading their archives
+        Search index and stored archives
       
     </span>
   </a>
@@ -4092,10 +4092,10 @@
 </li>
       
         <li class="md-nav__item">
-  <a href="#archive-references-can-expand-the-response" class="md-nav__link">
+  <a href="#resolving-archive-references" class="md-nav__link">
     <span class="md-ellipsis">
       
-        Archive references can expand the response
+        Resolving archive references
       
     </span>
   </a>
@@ -4179,30 +4179,63 @@
 
 
 <h1 id="graph-api-traversal-and-responses">Graph API traversal and responses<a class="headerlink" href="#graph-api-traversal-and-responses" title="Permanent link">¶</a></h1>
-<p>Suppose you know the IDs of a project and one of its entries. To retrieve
-both the project name and the entry's mainfile path, you could make separate
-REST requests for the project and the entry. The Graph API lets you select
-those two values in one request by following the relationship from the
-project to its entry.</p>
-<p>Use an ordinary REST endpoint for a straightforward lookup, such as getting
-the project details alone. Use the Graph API when you need specific fields
-from related resources. For bulk archive retrieval and analysis with
-schema-aware Python objects, use <code>ArchiveQuery</code>.</p>
-<h2 id="selection-and-response-assembly-are-related-but-distinct">Selection and response assembly are related but distinct<a class="headerlink" href="#selection-and-response-assembly-are-related-but-distinct" title="Permanent link">¶</a></h2>
-<p>A graph request is the nested JSON body sent to <code>POST /graph/query</code>. It
-specifies where to start, which relationships to follow, and which fields to
-return. Each resource you can navigate to, such as a project or entry, is a
-<em>node</em> in the graph.</p>
-<p>In the following request, <code>uploads</code> is the API name for the project collection.
-<code>&lt;project-id&gt;</code> selects a project, and the nested <code>entries</code> key follows the
-relationship to entries in that project. <code>&lt;entry-id&gt;</code> selects one of them.
-At the end of each path, <code>"*"</code> as a value asks NOMAD to return the named field.</p>
+<p>With normal REST requests, you might want to search for entries first and then
+look up details about their projects in a separate request. The Graph API lets
+you choose which entries to retrieve and which fields to return from them and
+their related resources in one request. For example, you can find entries in
+projects created after a given date and return the project name and selected
+archive fields for each match.</p>
+<div class="admonition tip">
+<p class="admonition-title">Tip</p>
+<ul>
+<li>Use the REST API for straightforward lookups, such as getting a project's
+  details.</li>
+<li>Use the Graph API to retrieve selected fields from related resources in
+  one request.</li>
+<li>Use <code>ArchiveQuery</code> for bulk archive retrieval or analysis with
+  schema-aware Python objects. See
+  <a href="../howto/manage/program/archive_query.html">How-to guides &gt; ... &gt; Access processed data</a>
+  for examples and
+  <a href="../reference/archive_query.html">Reference &gt; ArchiveQuery client</a> for client
+  options.</li>
+</ul>
+</div>
+<h2 id="navigating-the-graph-structure">Navigating the graph structure<a class="headerlink" href="#navigating-the-graph-structure" title="Permanent link">¶</a></h2>
+<p>In a graph API, the graph is a model of how objects are connected. In NOMAD,
+those objects are resources such as projects and entries. A request can follow
+their connections to retrieve related data.</p>
+<p>In the diagram below, the boxes represent NOMAD resources, and each arrow is labeled
+with the JSON key that reaches a related resource. For example, nesting
+<code>entries</code> under a project follows the relationship from that project to the
+entries it contains.</p>
+<figure style="width: 100%">
+<pre class="mermaid"><code>flowchart TD
+    accTitle: Selected relationships between NOMAD resources
+    accDescr: A project connects to its entries and files. An entry connects to its stored archive and indexed metadata.
+    Project["Project"] --&gt;|entries| Entry["Entry"]
+    Project --&gt;|files| Files["Project files"]
+    Entry --&gt;|archive| Archive["Stored archive"]
+    Entry --&gt;|metadata| Metadata["Indexed metadata"]</code></pre>
+<figcaption>The example below follows <code>entries</code>. The other arrows show paths to a project's files, an entry's stored archive, and its indexed metadata.</figcaption>
+</figure>
+<p><strong>Related pages:</strong> <a href="../reference/graph_api.html#resources-and-traversal-keys">Reference &gt; Graph API &gt; Resources and traversal keys</a>.</p>
+<h2 id="how-a-graph-request-shapes-its-response">How a graph request shapes its response<a class="headerlink" href="#how-a-graph-request-shapes-its-response" title="Permanent link">¶</a></h2>
+<p>The Graph API accepts a nested JSON body at <code>POST /graph/query</code>. The body
+specifies where NOMAD starts, which relationships it follows, and which fields
+it returns.</p>
+<p>In the request below, <code>uploads</code> is the API key for
+<a href="../reference/glossary.html#project">projects</a>.
+<code>&lt;project-id&gt;</code> identifies the project, and <code>&lt;entry-id&gt;</code> identifies one of its
+entries under <code>entries</code>.</p>
+<p>When a field is set to <code>"*"</code> in the request, NOMAD returns that field's value.
+In this example, <code>"upload_name": "*"</code> returns the project's name, and
+<code>"mainfile_path": "*"</code> returns the entry's mainfile path.</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-0-1" name="__codelineno-0-1" href="#__codelineno-0-1"></a><span class="p">{</span>
 <a id="__codelineno-0-2" name="__codelineno-0-2" href="#__codelineno-0-2"></a><span class="w">  </span><span class="nt">"uploads"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-3" name="__codelineno-0-3" href="#__codelineno-0-3"></a><span class="w">    </span><span class="nt">"&lt;project-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-4" name="__codelineno-0-4" href="#__codelineno-0-4"></a><span class="w">      </span><span class="nt">"upload_name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">,</span>
-<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="w">      </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">        </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-0-5" name="__codelineno-0-5" href="#__codelineno-0-5"></a><span class="hll"><span class="w">      </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+</span><a id="__codelineno-0-6" name="__codelineno-0-6" href="#__codelineno-0-6"></a><span class="w">        </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-0-7" name="__codelineno-0-7" href="#__codelineno-0-7"></a><span class="w">          </span><span class="nt">"mainfile_path"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span>
 <a id="__codelineno-0-8" name="__codelineno-0-8" href="#__codelineno-0-8"></a><span class="w">        </span><span class="p">}</span>
 <a id="__codelineno-0-9" name="__codelineno-0-9" href="#__codelineno-0-9"></a><span class="w">      </span><span class="p">}</span>
@@ -4226,121 +4259,113 @@ mainfile path appears under the selected entry:</p>
 <a id="__codelineno-1-11" name="__codelineno-1-11" href="#__codelineno-1-11"></a><span class="w">  </span><span class="p">}</span>
 <a id="__codelineno-1-12" name="__codelineno-1-12" href="#__codelineno-1-12"></a><span class="p">}</span>
 </code></pre></div>
-<p>Here the IDs and field paths determine what NOMAD retrieves and where the
-values appear. The request names API resources, not storage systems. To
-select records by criteria rather than by ID, use a collection's
-<code>m_request.query</code> filter; it applies before field selection. Paginated
-collections can add <code>m_response</code> with page information, and resolving
-references or retrieving schema definitions can add data outside the
-selected paths.</p>
-<p>Selecting fields across related resources is similar to GraphQL. NOMAD uses
-its own JSON format, not the GraphQL query language, and can select fields
-defined by the schema of a particular archive.</p>
-<h2 id="data-sources-and-relationships">Data sources and relationships<a class="headerlink" href="#data-sources-and-relationships" title="Permanent link">¶</a></h2>
-<p>In the example above, the <code>entries</code> key under <code>&lt;project-id&gt;</code> follows a
-relationship from the project to its entries. The arrow shows that step in
-the request. In contrast, <code>upload_name</code> and <code>mainfile_path</code> select values
-from the project and entry; they do not lead to another resource.</p>
-<figure style="width: 100%">
-<pre class="mermaid"><code>flowchart LR
-    Project["Project"] --&gt;|entries| Entry["Entry"]</code></pre>
-<figcaption>The <code>entries</code> key connects the selected project to the entry in the example.</figcaption>
-</figure>
-<p>Other relationships lead to different kinds of data about the same entry.
-For example, the entry's processing record tracks whether processing is
-complete, while following <code>archive</code> retrieves its processed data. The
-<a href="../reference/graph_api.html#resources-and-traversal-keys">Reference &gt; Graph API &gt; Resources and traversal keys</a>
-lists the other paths, including those for files, datasets, and definitions.</p>
-<h2 id="choosing-records-and-choosing-fields">Choosing records and choosing fields<a class="headerlink" href="#choosing-records-and-choosing-fields" title="Permanent link">¶</a></h2>
+<p>A field can appear at different paths in the response depending on where the
+request starts. For example, the project name appears at
+<code>uploads/&lt;project-id&gt;/upload_name</code> when starting from the project, or at
+<code>entries/&lt;entry-id&gt;/upload/upload_name</code> when starting from one of its entries.
+The request must use a supported path. For example, changing <code>upload_name</code> to
+<code>project_name</code> in the request does not rename the field in the response.</p>
+<h2 id="selecting-resources-and-fields">Selecting resources and fields<a class="headerlink" href="#selecting-resources-and-fields" title="Permanent link">¶</a></h2>
+<p>A graph request makes two separate choices: which resources to retrieve and
+which fields to return from those resources.</p>
 <p>Suppose you know the project's ID but want the mainfile paths of several
 entries whose IDs you do not know. Use <code>"*"</code> as a key under the project's
 <code>entries</code> to apply the same field selection to each entry on the current
 page. Within that selection, <code>"mainfile_path": "*"</code> asks for the field's
-value. The two asterisks do different jobs.</p>
-<p>If you only want entries handled by a particular parser, use
-<code>m_request.query</code> on that collection to filter the records before selecting
-their fields. The available filters depend on the collection: a project's
-entries can be filtered by parser name, while <code>search</code> can filter by indexed
-scientific quantities. If you already know the entry ID, select it directly
-instead of enumerating a filtered page. All three approaches respect access
-permissions.</p>
+value.</p>
+<p>When a key represents a group of resources, such as a project's <code>entries</code>,
+<code>m_request.query</code> can narrow which resources match before the request selects
+their fields. For example, a project's entries can be filtered to those handled
+by a particular parser, while <code>search</code> can filter by indexed scientific
+quantities. If you already know the entry ID, select it directly instead of
+enumerating a filtered page. Access permissions apply regardless of how the
+request selects resources.</p>
 <p><strong>Related pages:</strong> <a href="../howto/manage/program/graph_api.html#list-entries-in-a-project">How-to guides &gt; ... &gt; Make Graph API calls &gt; Retrieve entries in a project</a>;
 <a href="../reference/graph_api.html#collection-queries-and-pagination">Reference &gt; Graph API &gt; Collection queries and pagination</a>.</p>
-<h2 id="finding-entries-and-reading-their-archives">Finding entries and reading their archives<a class="headerlink" href="#finding-entries-and-reading-their-archives" title="Permanent link">¶</a></h2>
-<p>Use <code>search</code> to find entries based on information in the Elasticsearch
-index, such as a material's chemical formula. The root <code>search</code> key runs an
-entry search and returns a page of hits keyed by entry ID. It does not search
-arbitrary archive contents. If you already know the entry ID and only want
-its indexed metadata, you can get it through <code>entries/&lt;entry-id&gt;/metadata</code>
-without running a separate search.</p>
-<p>Indexed fields can be nested. For example, if the index contains a reduced
-chemical formula for that entry, the following selection returns it under
-<code>metadata/results/material/chemical_formula_reduced</code>. The same <code>results</code>
-selection can be used within a search hit.</p>
+<h2 id="search-index-and-stored-archives">Search index and stored archives<a class="headerlink" href="#search-index-and-stored-archives" title="Permanent link">¶</a></h2>
+<p>NOMAD's search index (Elasticsearch) contains metadata and scientific fields
+that can be used to find entries. An entry's stored archive contains its
+processed data, organized by its schema, including fields that may not be
+indexed.</p>
+<p>Which fields are indexed depends on the deployment and its installed schema
+packages. To look up the searchable fields on your deployment, see
+<a href="../howto/manage/program/graph_api.html#find-entries-by-metadata-and-retrieve-selected-data">How-to guides &gt; ... &gt; Make Graph API calls &gt; Find entries by metadata and retrieve selected data</a>.</p>
+<p>A <code>search</code> request returns a page of hits keyed by entry ID. On NOMAD Central,
+the following request finds public entries with a reduced chemical formula
+of <code>Si</code> and selects that same field to return:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-2-1" name="__codelineno-2-1" href="#__codelineno-2-1"></a><span class="p">{</span>
-<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">        </span><span class="nt">"results"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="w">          </span><span class="nt">"material"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"chemical_formula_reduced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
-<a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-2-2" name="__codelineno-2-2" href="#__codelineno-2-2"></a><span class="w">  </span><span class="nt">"search"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-3" name="__codelineno-2-3" href="#__codelineno-2-3"></a><span class="w">    </span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-4" name="__codelineno-2-4" href="#__codelineno-2-4"></a><span class="w">      </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-5" name="__codelineno-2-5" href="#__codelineno-2-5"></a><span class="w">        </span><span class="nt">"owner"</span><span class="p">:</span><span class="w"> </span><span class="s2">"public"</span><span class="p">,</span>
+<a id="__codelineno-2-6" name="__codelineno-2-6" href="#__codelineno-2-6"></a><span class="hll"><span class="w">        </span><span class="nt">"query"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"results.material.chemical_formula_reduced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Si"</span><span class="p">},</span>
+</span><a id="__codelineno-2-7" name="__codelineno-2-7" href="#__codelineno-2-7"></a><span class="w">        </span><span class="nt">"pagination"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"page_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">1</span><span class="p">}</span>
 <a id="__codelineno-2-8" name="__codelineno-2-8" href="#__codelineno-2-8"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="p">}</span>
+<a id="__codelineno-2-9" name="__codelineno-2-9" href="#__codelineno-2-9"></a><span class="w">    </span><span class="p">},</span>
+<a id="__codelineno-2-10" name="__codelineno-2-10" href="#__codelineno-2-10"></a><span class="w">    </span><span class="nt">"*"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-11" name="__codelineno-2-11" href="#__codelineno-2-11"></a><span class="w">      </span><span class="nt">"results"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-2-12" name="__codelineno-2-12" href="#__codelineno-2-12"></a><span class="hll"><span class="w">        </span><span class="nt">"material"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"chemical_formula_reduced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
+</span><a id="__codelineno-2-13" name="__codelineno-2-13" href="#__codelineno-2-13"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-2-14" name="__codelineno-2-14" href="#__codelineno-2-14"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-2-15" name="__codelineno-2-15" href="#__codelineno-2-15"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-2-16" name="__codelineno-2-16" href="#__codelineno-2-16"></a><span class="p">}</span>
 </code></pre></div>
-<p>Use the archive when you need the processed data organized by the entry's
-schema, including quantities that are not indexed. If you start from a
-search hit, follow <code>search/&lt;entry-id&gt;/entry/archive</code>: <code>entry</code> takes you
-from the hit to the entry that owns the archive. If you start from a known
-entry, you are already there, so use <code>entries/&lt;entry-id&gt;/archive</code> directly.</p>
-<p>The two paths <code>entries/&lt;entry-id&gt;/metadata</code> and
-<code>entries/&lt;entry-id&gt;/archive/metadata</code> use different sources even when some of
-their fields have the same names. Finding an entry in the index does not
-guarantee permission to read its archive or raw files.</p>
-<p><strong>Related pages:</strong> <a href="../reference/graph_api.html#search-index-queries">Reference &gt; Graph API &gt; Search-index queries</a>.</p>
-<h2 id="archive-references-can-expand-the-response">Archive references can expand the response<a class="headerlink" href="#archive-references-can-expand-the-response" title="Permanent link">¶</a></h2>
-<p>An archive reference points to data elsewhere in the same archive or in
-another entry. For example, a workflow input can refer to an output defined
-elsewhere in the workflow. Use plain retrieval if you only need the
-reference as stored. If you also need the referenced data, request
-<code>directive: resolved</code> to retrieve it in the same response.</p>
-<p>In this example response, the request started at <code>entries</code>. The input's
-<code>section</code> is still a string, but it now tells you where to find the output
-in the response. Start at the top-level <code>uploads</code> key and follow the path;
-the last segment, <code>0</code>, selects the first item in <code>outputs</code>.</p>
+<p>The response contains up to one hit, with the formula under
+<code>search/&lt;entry-id&gt;/results/material/chemical_formula_reduced</code>.</p>
+<p>If the entry ID is already known, <code>entries/&lt;entry-id&gt;/metadata</code> reads its
+indexed fields without a separate <code>search</code> request. The following request
+selects the same nested formula field:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-3-1" name="__codelineno-3-1" href="#__codelineno-3-1"></a><span class="p">{</span>
 <a id="__codelineno-3-2" name="__codelineno-3-2" href="#__codelineno-3-2"></a><span class="w">  </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
 <a id="__codelineno-3-3" name="__codelineno-3-3" href="#__codelineno-3-3"></a><span class="w">    </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="nt">"workflow2"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">          </span><span class="nt">"inputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[</span>
-<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">            </span><span class="p">{</span><span class="nt">"section"</span><span class="p">:</span><span class="w"> </span><span class="s2">"uploads/&lt;project-id&gt;/entries/&lt;entry-id&gt;/archive/workflow2/outputs/0"</span><span class="p">}</span>
-<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">          </span><span class="p">]</span>
-<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-12" name="__codelineno-3-12" href="#__codelineno-3-12"></a><span class="w">  </span><span class="p">},</span>
-<a id="__codelineno-3-13" name="__codelineno-3-13" href="#__codelineno-3-13"></a><span class="w">  </span><span class="nt">"uploads"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-14" name="__codelineno-3-14" href="#__codelineno-3-14"></a><span class="w">    </span><span class="nt">"&lt;project-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-15" name="__codelineno-3-15" href="#__codelineno-3-15"></a><span class="w">      </span><span class="nt">"entries"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-16" name="__codelineno-3-16" href="#__codelineno-3-16"></a><span class="w">        </span><span class="nt">"&lt;entry-id&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-17" name="__codelineno-3-17" href="#__codelineno-3-17"></a><span class="w">          </span><span class="nt">"archive"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-18" name="__codelineno-3-18" href="#__codelineno-3-18"></a><span class="w">            </span><span class="nt">"workflow2"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
-<a id="__codelineno-3-19" name="__codelineno-3-19" href="#__codelineno-3-19"></a><span class="w">              </span><span class="nt">"outputs"</span><span class="p">:</span><span class="w"> </span><span class="p">[{</span><span class="nt">"name"</span><span class="p">:</span><span class="w"> </span><span class="s2">"Example target"</span><span class="p">}]</span>
-<a id="__codelineno-3-20" name="__codelineno-3-20" href="#__codelineno-3-20"></a><span class="w">            </span><span class="p">}</span>
-<a id="__codelineno-3-21" name="__codelineno-3-21" href="#__codelineno-3-21"></a><span class="w">          </span><span class="p">}</span>
-<a id="__codelineno-3-22" name="__codelineno-3-22" href="#__codelineno-3-22"></a><span class="w">        </span><span class="p">}</span>
-<a id="__codelineno-3-23" name="__codelineno-3-23" href="#__codelineno-3-23"></a><span class="w">      </span><span class="p">}</span>
-<a id="__codelineno-3-24" name="__codelineno-3-24" href="#__codelineno-3-24"></a><span class="w">    </span><span class="p">}</span>
-<a id="__codelineno-3-25" name="__codelineno-3-25" href="#__codelineno-3-25"></a><span class="w">  </span><span class="p">}</span>
-<a id="__codelineno-3-26" name="__codelineno-3-26" href="#__codelineno-3-26"></a><span class="p">}</span>
+<a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">      </span><span class="nt">"metadata"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="w">        </span><span class="nt">"results"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-3-6" name="__codelineno-3-6" href="#__codelineno-3-6"></a><span class="w">          </span><span class="nt">"material"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"chemical_formula_reduced"</span><span class="p">:</span><span class="w"> </span><span class="s2">"*"</span><span class="p">}</span>
+<a id="__codelineno-3-7" name="__codelineno-3-7" href="#__codelineno-3-7"></a><span class="w">        </span><span class="p">}</span>
+<a id="__codelineno-3-8" name="__codelineno-3-8" href="#__codelineno-3-8"></a><span class="w">      </span><span class="p">}</span>
+<a id="__codelineno-3-9" name="__codelineno-3-9" href="#__codelineno-3-9"></a><span class="w">    </span><span class="p">}</span>
+<a id="__codelineno-3-10" name="__codelineno-3-10" href="#__codelineno-3-10"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-3-11" name="__codelineno-3-11" href="#__codelineno-3-11"></a><span class="p">}</span>
 </code></pre></div>
-<p>This path is not a URL: reading the target does not require another HTTP
-request. If several references point to the same target, they can point to
-one copy in the response. A target can still be missing because of access
-restrictions or retrieval limits.</p>
-<p><strong>Related pages:</strong> <a href="../reference/graph_api.html#archive-references">Reference &gt; Graph API &gt; Archive references</a>.</p>
+<p>For the selected entry, the formula appears in the response under
+<code>entries/&lt;entry-id&gt;/metadata/results/material/chemical_formula_reduced</code>.</p>
+<p>Both examples read the search index. Stored archives are reached through a
+different path. A search hit links to its entry, which in turn links to the
+archive. That's why <code>search/&lt;entry-id&gt;/entry/archive</code> includes <code>entry</code>. A
+request that starts at the entry reaches the archive directly through
+<code>entries/&lt;entry-id&gt;/archive</code>.</p>
+<p>The two paths <code>entries/&lt;entry-id&gt;/metadata</code> and
+<code>entries/&lt;entry-id&gt;/archive/metadata</code> use different sources even when some of
+their fields have the same names. Access can also differ. For example, a
+published entry under embargo can appear in search results even if you don't
+have access to its archive or raw files.</p>
+<p><strong>Related pages:</strong> <a href="../reference/graph_api.html#search-index-queries">Reference &gt; Graph API &gt; Search-index queries</a>.</p>
+<h2 id="resolving-archive-references">Resolving archive references<a class="headerlink" href="#resolving-archive-references" title="Permanent link">¶</a></h2>
+<p>In the examples above, a <code>"*"</code> value is shorthand for setting
+<code>"directive": "plain"</code> in the field's <code>m_request</code> object. It asks NOMAD to return that field's value. The expanded form is:</p>
+<div class="highlight"><pre><span></span><code><a id="__codelineno-4-1" name="__codelineno-4-1" href="#__codelineno-4-1"></a><span class="p">{</span>
+<a id="__codelineno-4-2" name="__codelineno-4-2" href="#__codelineno-4-2"></a><span class="w">  </span><span class="nt">"&lt;field&gt;"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span>
+<a id="__codelineno-4-3" name="__codelineno-4-3" href="#__codelineno-4-3"></a><span class="w">    </span><span class="nt">"m_request"</span><span class="p">:</span><span class="w"> </span><span class="p">{</span><span class="nt">"directive"</span><span class="p">:</span><span class="w"> </span><span class="s2">"plain"</span><span class="p">}</span>
+<a id="__codelineno-4-4" name="__codelineno-4-4" href="#__codelineno-4-4"></a><span class="w">  </span><span class="p">}</span>
+<a id="__codelineno-4-5" name="__codelineno-4-5" href="#__codelineno-4-5"></a><span class="p">}</span>
+</code></pre></div>
+<p>However, an archive can not only contain data values but also references that point to data
+elsewhere in the same archive or in another entry's archive.
+For a reference field, plain retrieval returns the stored reference as a
+string in the response field, without fetching the data it points to.</p>
+<p>With <code>"directive": "resolved"</code> in the same <code>m_request</code> object, NOMAD also
+returns the referenced data and rewrites the reference to point to it within
+the same response.</p>
+<p>NOMAD puts the referenced data under the top-level <code>uploads</code> key, even when
+the request starts at a different key. This lets multiple references point
+to one copy rather than repeating the data at each reference.</p>
+<p>If the target is missing or you don't have access to it, NOMAD returns the
+original reference string without adding the target under <code>uploads</code>. Check
+<code>m_errors</code> in the archive portion of the response for an <code>ARCHIVEERROR</code>
+explaining why. If the request reaches its <code>resolve_depth</code> limit, NOMAD
+leaves further references unresolved without reporting an error.</p>
+<p><strong>Related pages:</strong> <a href="../howto/manage/program/graph_api.html#follow-an-archive-reference">How-to guides &gt; ... &gt; Make Graph API calls &gt; Follow an archive reference</a>;
+<a href="../reference/graph_api.html#archive-references">Reference &gt; Graph API &gt; Archive references</a>.</p>
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">¶</a></h2>
 <ul>
 <li><a href="../howto/manage/program/graph_api.html">How-to guides &gt; ... &gt; Make Graph API calls</a> — retrieve related data in practice.</li>
