@@ -276,7 +276,7 @@ Only the project owner can publish a project or assign its DOI.
 If processing errors persist or the impact of a warning is unclear, contact
 the administrator of your NOMAD deployment before publishing. NOMAD Central
 users and NOMAD Oasis administrators who need further assistance can contact
-[NOMAD > Support](https://nomad-lab.eu/nomad-lab/support.html){:target="_blank" rel="noopener"}.
+[NOMAD > Support](https://about.nomad-lab.eu/support.html){:target="_blank" rel="noopener"}.
 Include the project ID, the affected entries, and the relevant processing logs
 in your request.
 
@@ -317,7 +317,7 @@ direct publication through `publish_directly`; use it only after testing the
 processing and publication workflow with representative data.
 
 !!! info
-    Contact [NOMAD > Support](https://nomad-lab.eu/nomad-lab/support.html){:target="_blank" rel="noopener"}
+    Contact [NOMAD > Support](https://about.nomad-lab.eu/support.html){:target="_blank" rel="noopener"}
     before transferring hundreds of gigabytes or requesting an exceptional
     transfer arrangement. Allow time to agree on an appropriate transfer and
     project layout. Server-side transfers require coordination with NOMAD
