@@ -129,10 +129,11 @@ pagination fields used below:
 
 ### Fetch the next page
 
-Look for `next_page_after_value` in the response's pagination information at
+Look for `next_page_after_value` in the response at
 `uploads/<project-id>/entries/m_response/pagination`. In a successful
-response, a missing or `null` value means there are no more matching entries
-to fetch. Otherwise, copy its value into the `"pagination"` object in your
+response, an empty page or a missing or `null` `next_page_after_value` means
+there are no more matching entries to fetch. Otherwise, copy the returned
+value into `page_after_value` in the `"pagination"` object in your
 `request.json`, for example:
 
 ```json hl_lines="3"
@@ -142,9 +143,10 @@ to fetch. Otherwise, copy its value into the `"pagination"` object in your
 }
 ```
 
-Leave the rest of the request unchanged and send it again to retrieve the
-next page of entries. To fetch all matching entries, repeat using the
-`next_page_after_value` from each new response until there are no more pages.
+Leave the rest of the request unchanged and send it again. To fetch all
+matching entries, repeat using `next_page_after_value` from each successful
+response. Even the last non-empty page can include this value, so the final
+request may return an empty page.
 
 ### Filter project entries
 
