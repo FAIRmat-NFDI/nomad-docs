@@ -1,22 +1,15 @@
 # Graph API
 
-The Graph API retrieves selected fields from related NOMAD resources in
-one request. This page describes the request syntax and returned data. For
-an introduction to how graph requests follow relationships, see
+`POST /graph/query` accepts a JSON request and returns selected fields from
+related NOMAD resources. The path is relative to your deployment's API base
+URL. See
+[Reference > REST API > API discovery and base URLs](api.md#api-discovery-and-base-urls).
+
+Public data can be queried without authentication. A personal access token
+for this endpoint needs the `graph:read` scope. Resource permissions still apply.
+
+For how requests follow relationships, see
 {{ nav_link("explanation/graph_api.md", breadcrumb=True) }}.
-
-Send a JSON request to `POST /graph/query` relative to the built-in API
-base URL. Use
-[Reference > REST API > API discovery and base URLs](api.md#api-discovery-and-base-urls)
-to find the URL for your deployment. Public data can be queried anonymously.
-Personal access tokens require the `graph:read` scope; resource permissions
-still apply.
-
-This reference covers general-purpose graph retrieval. The implementation's
-[request configuration model](https://github.com/FAIRmat-NFDI/nomad/blob/develop/nomad/graph/model.py){:target="_blank" rel="noopener"}
-and [graph readers](https://github.com/FAIRmat-NFDI/nomad/blob/develop/nomad/graph/graph_reader.py){:target="_blank" rel="noopener"}
-define the available options and resource-specific validation. Deployments
-can run different backend and schema versions.
 
 ## Request and response structure
 
@@ -394,6 +387,13 @@ Error records include `error_type` and `message`. Types include `NOACCESS`,
 `NOTFOUND`, `ARCHIVEERROR`, and `GENERAL`. Check for these before interpreting
 a missing field as absent source data. A successful search does not establish
 that every requested archive, file, reference, or definition was retrieved.
+
+## Implementation
+
+The [request configuration model](https://github.com/FAIRmat-NFDI/nomad/blob/develop/nomad/graph/model.py){:target="_blank" rel="noopener"}
+lists the available options. The [graph readers](https://github.com/FAIRmat-NFDI/nomad/blob/develop/nomad/graph/graph_reader.py){:target="_blank" rel="noopener"}
+define which options each resource accepts. These links point to the
+development branch; deployed versions and schemas may differ.
 
 ## Related pages
 
