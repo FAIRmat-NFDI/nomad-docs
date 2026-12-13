@@ -1,37 +1,67 @@
 # How to make Graph API calls
 
 Use the Graph API to retrieve selected fields from related projects, entries,
-and archives in one request. To make a Graph API call, append `/graph/query`
-to your deployment's API base URL and send an HTTP `POST` request with a JSON
-body. The examples start with a known project, then use an entry ID to
-retrieve selected data before showing how to find entries by metadata.
+and archives in one request. Choose a task based on what you already know:
 
-For the relationship between resource selection and response structure, see
+- **Project ID:** [Retrieve a project's name and creation time](#retrieve-a-projects-name-and-creation-time)
+  or [Retrieve entries in a project](graph_api.md#list-entries-in-a-project).
+- **Entry ID:** [Retrieve selected data for a known entry](#retrieve-selected-data-for-a-known-entry).
+- **No entry or project ID:** [Find entries by metadata and retrieve selected data](#find-entries-by-metadata-and-retrieve-selected-data).
+
+For how a Graph request follows relationships, see
 {{ nav_link("explanation/graph_api.md", breadcrumb=True) }}.
 
 ## Before you begin
 
-The examples use `curl` to send JSON requests. Set `NOMAD_API_URL` to the full
-API base URL shown in your deployment's API dashboard. For NOMAD Central:
+The examples use `curl`. Set `NOMAD_API_URL` to your deployment's full API base
+URL. For NOMAD Central:
 
 ```sh
 export NOMAD_API_URL="https://nomad-lab.eu/backend/api/v1"
 ```
 
+For other deployments, see
+[Reference > REST API > API discovery and base URLs](../../../reference/api.md#api-discovery-and-base-urls).
+
 The public-data examples do not require authentication. To query non-public
 data your account can access, follow
-{{ nav_link("howto/manage/program/auth.md", breadcrumb=True) }}
-to create and use a personal access token. For `/graph/query`, select
-`graph:read` instead of the `uploads:read` scope used in that guide's examples.
+[How-to guides > ... > Authenticate programmatically > Create a PAT](auth.md#create-a-pat)
+and select `graph:read` instead of `uploads:read`. Then set `NOMAD_PAT` as shown
+in [How-to guides > ... > Authenticate programmatically > Use a PAT](auth.md#use-a-pat).
+
+### How to send the request for each task
+
+To make a Graph API call, save the task's JSON as `request.json`, replacing
+any placeholders. Send the file in a `POST` request to `/graph/query`:
+
+```sh
+curl --fail-with-body --silent --show-error \
+  "$NOMAD_API_URL/graph/query" \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  --data-binary @request.json
+```
+
+If you're using a PAT, add `-H "Authorization: Bearer ${NOMAD_PAT}"` to the
+command.
+
+!!! note
+    For each task in this how-to, use its JSON in `request.json` and run the
+    same command. Check for HTTP errors and for `m_errors` in the JSON response:
+    the request can return HTTP 200 even if part of it fails. See
+    [Reference > Graph API > Errors and partial results](../../../reference/graph_api.md#errors-and-partial-results).
 
 ## Retrieve a project's name and creation time
 
-Start the JSON request with `uploads`, the Graph API key for the project
-collection. Under `uploads`, use the project ID to select a specific project.
-Under that ID, request its name (`upload_name`) and creation time
-(`upload_create_time`).
+Use the example `request.json` below to retrieve a project's name and creation
+time. Start with the top-level key `"uploads"`. Replace `<project-id>` under
+it with the project's ID, then select `"upload_name"` and
+`"upload_create_time"` under that ID.
 
-Save this request as `request.json`, replacing `<project-id>`:
+To look up a project ID in the GUI, see
+[How-to guides > ... > Download data > Download a whole project](download.md#download-a-whole-project).
+
+`request.json`:
 
 ```json hl_lines="4-5"
 {
@@ -44,18 +74,8 @@ Save this request as `request.json`, replacing `<project-id>`:
 }
 ```
 
-Send the file to `/graph/query`:
-
-```sh
-curl --fail-with-body --silent --show-error \
-  "$NOMAD_API_URL/graph/query" \
-  -H 'Accept: application/json' \
-  -H 'Content-Type: application/json' \
-  --data-binary @request.json
-```
-
-The response keeps the selected path and replaces the field configurations
-with values. Example response:
+Look under `uploads/<project-id>` in the response for the project name and
+creation time. Example response:
 
 ```json hl_lines="4-5"
 {
@@ -74,16 +94,12 @@ In the request, you can replace
 use `"*"` as a value for plain retrieval and specify `"directive": "resolved"`
 to follow an archive reference.
 
-!!! note
-    For the following tasks, replace the contents of `request.json` and send it
-    with the same command. Check for `m_errors` in the JSON response as well as
-    an unsuccessful HTTP status: part of a graph may fail while the request
-    returns HTTP 200.
-
 ## Retrieve entries in a project { #list-entries-in-a-project }
 
-Add `"entries"` beneath a known project. Use the `"*"` key to apply the same
-field selection to each entry on the returned page.
+To retrieve selected fields for entries in a project, start `request.json`
+with the top-level key `"uploads"` and add `"entries"` under
+`uploads/<project-id>`. Use the `"*"` key inside `"entries"` to select which
+fields to return for each entry on the current page.
 
 `request.json`:
 
@@ -100,8 +116,9 @@ field selection to each entry on the returned page.
 }
 ```
 
-This request returns one page of up to five entries in the project. Each
-entry's ID and mainfile path appear under
+The `"page_size": 5` setting under `m_request.pagination` sets a maximum of
+five entries per page. For each entry on the page, the selection under `"*"`
+returns its ID and mainfile path. Look for those fields under
 `uploads/<project-id>/entries/<entry-id>`.
 
 Example response fragment showing the last entry on the page and the
@@ -171,10 +188,11 @@ The supported filters and pagination models are listed in
 
 ## Retrieve selected data for a known entry
 
-Use an entry ID from the project listing or one you already know. In the
-request, put it under `"entries"`. Use `"upload"` to select project fields
-and `"archive"` to select data from the stored archive. You can include
-either key on its own or both in the same request.
+To retrieve selected data for an entry you know, start `request.json` with
+the top-level key `"entries"` and put the entry ID under it. Under
+`entries/<entry-id>`, add `"upload"` for project fields or `"archive"` for
+stored archive data. The example uses both, but you can request either on
+its own.
 
 `request.json`:
 
@@ -194,8 +212,9 @@ either key on its own or both in the same request.
 }
 ```
 
-The response will contain the project name and creation time under `upload`,
-and the entry ID and mainfile under `archive/metadata`. Example response:
+Under `entries/<entry-id>` in the response, look in `upload` for the project
+name and creation time and in `archive/metadata` for the entry ID and mainfile.
+Example response:
 
 ```json hl_lines="4 8-9"
 {
@@ -223,16 +242,20 @@ entry. For the common top-level sections, see
 Request only the fields you need; fetching a complete archive can produce a
 large response.
 
-To retrieve indexed (i.e., searchable) metadata for the same entry, use
-`entries/<entry-id>/metadata` instead. This differs from
-`entries/<entry-id>/archive/metadata`: the first reads the search index, while
-the second reads the stored archive.
+To retrieve the entry's creation time, add `"entry_create_time": "*"`
+directly under `entries/<entry-id>` in the request.
+
+For indexed (i.e., searchable) metadata, use `entries/<entry-id>/metadata`
+instead of `entries/<entry-id>/archive/metadata`, which selects metadata from
+the stored archive. See
+[Explanation > Graph API > Search index and stored archives](../../../explanation/graph_api.md#search-index-and-stored-archives).
 
 ## Find entries by metadata and retrieve selected data
 
-Use `search` to find entries that match metadata criteria without knowing
-their IDs. You can filter by indexed fields, such as a project's creation date
-or, on NOMAD Central, a material's reduced chemical formula.
+To find entries by metadata without knowing their IDs, start `request.json`
+with the top-level key `"search"`. You can filter by indexed fields, such as a
+project's creation date or, on NOMAD Central, a material's reduced chemical
+formula.
 You cannot filter by arbitrary fields in stored archives.
 
 !!! tip
@@ -321,8 +344,10 @@ An archive reference points to data elsewhere in the same archive or in
 another entry's archive. To retrieve that data in the same request, rather than
 just getting the reference path, set `"directive": "resolved"` on the reference.
 
-For example, to retrieve the section linked by a workflow's first input, set
-the directive on that input's `section` field.
+To retrieve the section linked by a workflow's first input, start
+`request.json` with the top-level key `"entries"` and put the entry ID under
+it. Set the directive on the `"section"` field under
+`entries/<entry-id>/archive/workflow2/inputs[0]`.
 
 `request.json`:
 
@@ -390,9 +415,10 @@ the same workflow:
 ## Inspect the files associated with an entry
 
 Use the Graph API to list a project's raw files or check a file's path and
-size without downloading it. For example, if you know an entry ID, request
-`mainfile` beneath the entry to inspect the raw file NOMAD starts from when
-processing that entry.
+size without downloading it. To inspect an entry's mainfile, start
+`request.json` with the top-level key `"entries"`. Add `"mainfile"` under
+`entries/<entry-id>` to select the raw file NOMAD starts from when processing
+that entry.
 
 `request.json`:
 
