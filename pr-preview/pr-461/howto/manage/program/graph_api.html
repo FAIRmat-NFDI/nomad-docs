@@ -4428,19 +4428,21 @@ pagination fields used below:</p>
 <a id="__codelineno-5-17" name="__codelineno-5-17" href="#__codelineno-5-17"></a><span class="p">}</span>
 </code></pre></div>
 <h3 id="fetch-the-next-page">Fetch the next page<a class="headerlink" href="#fetch-the-next-page" title="Permanent link">¶</a></h3>
-<p>Look for <code>next_page_after_value</code> in the response's pagination information at
+<p>Look for <code>next_page_after_value</code> in the response at
 <code>uploads/&lt;project-id&gt;/entries/m_response/pagination</code>. In a successful
-response, a missing or <code>null</code> value means there are no more matching entries
-to fetch. Otherwise, copy its value into the <code>"pagination"</code> object in your
+response, an empty page or a missing or <code>null</code> <code>next_page_after_value</code> means
+there are no more matching entries to fetch. Otherwise, copy the returned
+value into <code>page_after_value</code> in the <code>"pagination"</code> object in your
 <code>request.json</code>, for example:</p>
 <div class="highlight"><pre><span></span><code><a id="__codelineno-6-1" name="__codelineno-6-1" href="#__codelineno-6-1"></a><span class="p">{</span>
 <a id="__codelineno-6-2" name="__codelineno-6-2" href="#__codelineno-6-2"></a><span class="w">  </span><span class="nt">"page_size"</span><span class="p">:</span><span class="w"> </span><span class="mi">5</span><span class="p">,</span>
 <a id="__codelineno-6-3" name="__codelineno-6-3" href="#__codelineno-6-3"></a><span class="hll"><span class="w">  </span><span class="nt">"page_after_value"</span><span class="p">:</span><span class="w"> </span><span class="s2">"&lt;value-from-response&gt;"</span>
 </span><a id="__codelineno-6-4" name="__codelineno-6-4" href="#__codelineno-6-4"></a><span class="p">}</span>
 </code></pre></div>
-<p>Leave the rest of the request unchanged and send it again to retrieve the
-next page of entries. To fetch all matching entries, repeat using the
-<code>next_page_after_value</code> from each new response until there are no more pages.</p>
+<p>Leave the rest of the request unchanged and send it again. To fetch all
+matching entries, repeat using <code>next_page_after_value</code> from each successful
+response. Even the last non-empty page can include this value, so the final
+request may return an empty page.</p>
 <h3 id="filter-project-entries">Filter project entries<a class="headerlink" href="#filter-project-entries" title="Permanent link">¶</a></h3>
 <p>To filter the list of entries, add <code>"query"</code> alongside <code>"pagination"</code> in
 the entry collection's <code>"m_request"</code> object. For example, use
@@ -4681,6 +4683,7 @@ To download the files themselves, follow
 <li><a href="../../../reference/graph_api.html">Reference &gt; Graph API</a> — resources, selectors, filters, references, definitions, and errors, including <code>users/me</code>.</li>
 <li><a href="api.html">How-to guides &gt; ... &gt; Use the API</a> — direct REST requests without graph traversal.</li>
 <li><a href="archive_query.html">How-to guides &gt; ... &gt; Access processed data</a> — bulk archive retrieval and schema-aware Python objects.</li>
+<li><a href="../../../reference/archive_query.html">Reference &gt; ArchiveQuery client</a> — <code>ArchiveQuery</code> options and behavior.</li>
 </ul>
 
 
