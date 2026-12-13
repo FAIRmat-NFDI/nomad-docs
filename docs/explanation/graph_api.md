@@ -84,6 +84,8 @@ Example request paths (each `/` separates nested JSON keys):
   associated entry. To select a different user, replace `me` with the user
   ID. Access permissions still apply.
 
+**Related pages:** [Reference > Graph API > Resources and traversal keys](../reference/graph_api.md#resources-and-traversal-keys).
+
 ### Raw files
 
 The Graph API can inspect a file by name in a project's file tree or find
@@ -119,9 +121,17 @@ Example request paths:
 
 ### Archive sections and definitions
 
+Sometimes you only need to know what an archive contains, without retrieving
+all its data. A graph request can return the section structure and omit the
+quantity values, while still including labels if you ask for them (see
+[Reference > Graph API > Field selection](../reference/graph_api.md#field-selection)). If an archive contains several sections of the same
+type, labels can help you tell them apart and choose which ones to retrieve.
+
 Archive sections are selected by name, such as `data` when present. The
 `m_def` key selects the definition of the current section, whether that's the
-archive root or a section nested inside it.
+archive root or a section nested inside it. If the schema is unfamiliar, the
+definition helps you interpret the values by describing a quantity's type
+and, where applicable, its unit.
 
 <figure markdown style="width: 100%">
 
@@ -136,7 +146,9 @@ flowchart TD
 <figcaption>The archive holds the data. A section definition describes the structure of that data.</figcaption>
 </figure>
 
-**Related pages:** [Reference > Graph API > Resources and traversal keys](../reference/graph_api.md#resources-and-traversal-keys).
+**Related pages:** [Reference > Graph API > Archive selection and limits](../reference/graph_api.md#archive-selection-and-limits);
+[Reference > Graph API > Schema definitions](../reference/graph_api.md#schema-definitions);
+[Explanation > Data structure > Schemas](data.md#schemas).
 
 ## How a graph request shapes its response
 
@@ -279,8 +291,15 @@ without a separate `search` request.
 
 ## Resolving archive references
 
-In the examples above, a `"*"` value is shorthand for setting
-`"directive": "plain"` in the field's `m_request` object. It asks NOMAD to return that field's value. The expanded form is:
+An archive can contain values and references to data elsewhere in the same
+archive or in another entry's archive. If you only need to know where a
+reference points, you can retrieve the stored reference without fetching the
+data. If you need the linked data, you can resolve the reference to include
+that data in the same response.
+
+By default, selecting just the reference field with `"*"` returns the stored
+reference string. The `"*"` value is shorthand for `"directive": "plain"`
+in that field's `m_request` object:
 
 ```json
 {
@@ -290,24 +309,18 @@ In the examples above, a `"*"` value is shorthand for setting
 }
 ```
 
-However, an archive can not only contain data values but also references that point to data
-elsewhere in the same archive or in another entry's archive.
-For a reference field, plain retrieval returns the stored reference as a
-string in the response field, without fetching the data it points to.
+With `"directive": "resolved"` in the same `m_request` object, NOMAD puts
+the linked data under the top-level `uploads` key in the response, even if
+the request doesn't include that key. The reference field contains a path
+to the linked data in the response. Multiple references can then point to
+one copy instead of repeating the same data.
 
-With `"directive": "resolved"` in the same `m_request` object, NOMAD also
-returns the referenced data and rewrites the reference to point to it within
-the same response.
-
-NOMAD puts the referenced data under the top-level `uploads` key, even when
-the request starts at a different key. This lets multiple references point
-to one copy rather than repeating the data at each reference.
-
-If the target is missing or you don't have access to it, NOMAD returns the
-original reference string without adding the target under `uploads`. Check
-`m_errors` in the archive portion of the response for an `ARCHIVEERROR`
-explaining why. If the request reaches its `resolve_depth` limit, NOMAD
-leaves further references unresolved without reporting an error.
+Referenced data can itself contain references to other data, forming chains
+of links. Setting `resolve_depth` limits how many references NOMAD follows
+along each path, which can reduce the response size. It doesn't limit how
+many levels of nested data are returned from a linked section. If a target
+is missing or inaccessible, the response keeps the original reference
+without including the data it points to.
 
 **Related pages:** [How-to guides > ... > Make Graph API calls > Follow an archive reference](../howto/manage/program/graph_api.md#follow-an-archive-reference);
 [Reference > Graph API > Archive references](../reference/graph_api.md#archive-references).
