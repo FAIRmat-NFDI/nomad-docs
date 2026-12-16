@@ -17,6 +17,9 @@ fields retain backend names such as `uploads` and `upload_id`.
 
 ## Before you begin
 
+The examples on this page require only the Python `requests` package. They do
+not require `nomad-lab` or a local NOMAD Oasis.
+
 Install `requests` in your Python environment:
 
 ```sh

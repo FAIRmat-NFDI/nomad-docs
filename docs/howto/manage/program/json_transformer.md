@@ -12,7 +12,7 @@ previous step.
 
 - Be familiar with Python dictionaries and lists.
 - Install the `nomad-lab` package as described in
-  {{ nav_link("howto/oasis/install.md", breadcrumb=True) }}.
+  [How-to guides > ... > Install > How to install the NOMAD Python Library](../../oasis/install.md#how-to-install-the-nomad-python-library).
 
 ## Quick start: minimal mapping
 

@@ -34,7 +34,6 @@ nav:
               - Import data from external ELNs: howto/manage/gui/eln.md
               - Create custom workflows: howto/manage/gui/workflows.md
           - Work programmatically:
-              # - Install nomad-lab: howto/programmatic/pythonlib.md # TODO Integrate into "Use the API"
               - Use the API: howto/manage/program/api.md
               - Authenticate programmatically: howto/manage/program/auth.md
               - Download data: howto/manage/program/download.md
@@ -66,7 +65,7 @@ nav:
               - Handle large data: howto/plugins/tools/hdf5.md
               - Parse efficiently: howto/plugins/tools/mapping_parser.md # TODO Add clearly scope at the top of this page
       - Host a NOMAD Oasis:
-          - Install: howto/oasis/install.md # TODO Would explain what a NOMAD installation means, contains links to `nomad-distro-template`+`nomad-distro-dev`, also contains a small section on the Python library
+          - Install: howto/oasis/install.md
           - Configure: howto/oasis/configure.md
           - Deploy: howto/oasis/deploy.md
           - Administer: howto/oasis/administer.md
