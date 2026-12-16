@@ -30,7 +30,8 @@ NOMAD is designed so that it can be run either on a single machine using `docker
 
 ### `docker-compose`
 
-For the single-machine setup with `docker-compose`, the [`nomad-distro-template`](https://github.com/FAIRmat-NFDI/nomad-distro-template){:target="_blank" rel="noopener"} provides a basic `docker-compose.yaml` file and a set of instructions in `README.md` for booting up all of the service.
+To deploy on a single machine with Docker Compose, follow
+[nomad-distro-template > Quick-start for a local Oasis](https://github.com/FAIRmat-NFDI/nomad-distro-template#quick-start-for-a-local-oasis){:target="_blank" rel="noopener"}.
 
 ### `Kubernetes`
 
@@ -392,11 +393,16 @@ Regardless of the cloud provider, the deployment typically follows these steps:
 
     - Create a NOMAD Oasis distribution using our template [`nomad-distro-template`](https://github.com/FAIRmat-NFDI/nomad-distro-template){:target="_blank" rel="noopener"}. We recommend creating a new repository by selecting **Use this template**, but for testing it is also possible to use the existing template repository directly.
 
-    - Follow the deployment instructions in the `README.md` file under *Deploying the distribution/For a new Oasis*. This typically consists of cloning the repository, setting up file privileges and then running `docker compose pull` + `docker compose up -d`.
+    - On the AWS virtual machine you created in step 2, follow
+      [nomad-distro-template > Quick-start for a local Oasis](https://github.com/FAIRmat-NFDI/nomad-distro-template#quick-start-for-a-local-oasis){:target="_blank" rel="noopener"}
+      to configure and start the Oasis.
 
 5. Access and test deployment
 
-    You should now be able to access the Oasis installation from anywhere using the static IP address or domain name you have configured: `http://<IP-or-domain>/nomad-oasis`. If you have not yet set up secure connections with HTTPS, [read about it here](#secured-connections-using-https).
+    For initial testing, open `http://<host>/` in your browser and check that the
+    NOMAD GUI loads. Use the static IP address or domain name you configured as
+    `<host>`. For production, [set up HTTPS](#secured-connections-using-https) and
+    open `https://<domain-name>/`.
 
 ## Installing Docker
 
@@ -435,11 +441,12 @@ Before entering production, you must set up secure connections through HTTPS. Wi
 
         For testing, you can create a [self-signed certificate](https://en.wikipedia.org/wiki/Self-signed_certificate){:target="_blank" rel="noopener"}. These are not viable for a production setup, as they are not trusted e.g. by browsers.
 
-        For detailed instructions, see the "Deploy Oasis with HTTPS" section in the [`nomad-distro-template` documentation](https://github.com/FAIRmat-NFDI/nomad-distro-template?tab=readme-ov-file#for-a-new-oasis){:target="_blank" rel="noopener"}
-
     3. Free certificate from Let's Encrypt
 
         [Let's Encrypt](https://letsencrypt.org/){:target="_blank" rel="noopener"} is a non-profit organization that provides free TLS certificates. To create a free certificate you must have a domain name. You can follow their tutorials on creating free certificates.
 
-3. Setup your server to accept HTTPS traffic.
-    To enable HTTPS, you need to mount your TLS certificate and ensure that port 443 is open. A template nginx configuration file is available, see the "Deploy Oasis with HTTPS" section of [`nomad-distro-template` documentation](https://github.com/FAIRmat-NFDI/nomad-distro-template?tab=readme-ov-file#for-a-new-oasis){:target="_blank" rel="noopener"}.
+3. Configure HTTPS.
+
+    Follow [nomad-distro-template > Steps before entering production](https://github.com/FAIRmat-NFDI/nomad-distro-template#steps-before-entering-production){:target="_blank" rel="noopener"}
+    to configure the hostname, enable HTTPS, and mount the certificate and key
+    in the proxy container. Allow inbound HTTPS traffic on port 443.
