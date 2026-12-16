@@ -4512,17 +4512,19 @@ in that field's <code>m_request</code> object:</p>
 <a id="__codelineno-3-4" name="__codelineno-3-4" href="#__codelineno-3-4"></a><span class="w">  </span><span class="p">}</span>
 <a id="__codelineno-3-5" name="__codelineno-3-5" href="#__codelineno-3-5"></a><span class="p">}</span>
 </code></pre></div>
-<p>With <code>"directive": "resolved"</code> in the same <code>m_request</code> object, NOMAD puts
-the linked data under the top-level <code>uploads</code> key in the response, even if
-the request doesn't include that key. The reference field contains a path
-to the linked data in the response. Multiple references can then point to
-one copy instead of repeating the same data.</p>
+<p>With <code>"directive": "resolved"</code> in the same <code>m_request</code> object, NOMAD tries
+to retrieve the linked data. When successful, it puts the data under the
+top-level <code>uploads</code> key in the response, even if the request has no <code>uploads</code>
+key. NOMAD rewrites the reference to point there, so multiple references
+can point to one copy instead of repeating the same data.</p>
 <p>Referenced data can itself contain references to other data, forming chains
 of links. Setting <code>resolve_depth</code> limits how many references NOMAD follows
 along each path, which can reduce the response size. It doesn't limit how
 many levels of nested data are returned from a linked section. If a target
 is missing or inaccessible, the response keeps the original reference
-without including the data it points to.</p>
+without including the data it points to. If NOMAD finds the target but cannot
+read its data, the response can contain a rewritten path without the linked
+data.</p>
 <p><strong>Related pages:</strong> <a href="../howto/manage/program/graph_api.html#follow-an-archive-reference">How-to guides &gt; ... &gt; Make Graph API calls &gt; Follow an archive reference</a>;
 <a href="../reference/graph_api.html#archive-references">Reference &gt; Graph API &gt; Archive references</a>.</p>
 <h2 id="related-pages">Related pages<a class="headerlink" href="#related-pages" title="Permanent link">¶</a></h2>

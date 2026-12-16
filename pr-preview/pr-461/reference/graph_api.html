@@ -4645,9 +4645,8 @@ and <code>metadata</code> do not require another ID.</p>
 <p><code>uploads</code> is the backend resource for GUI projects.</p>
 <p><code>users</code> does not support <code>m_request.query</code> or <code>m_request.pagination</code>. These
 options can still be used on nested collections such as <code>users/me/uploads</code>.
-For example,
-<code>{"users": {"me": {"uploads": {"*": {"upload_name": "*"}}}}}</code>
-requests a page of projects associated with the authenticated user.</p>
+For an example request and response, see
+<a href="../howto/manage/program/graph_api.html#list-projects-associated-with-your-account">How-to guides &gt; ... &gt; Make Graph API calls &gt; List projects associated with your account</a>.</p>
 <p>On an entry processing record, <code>mainfile_path</code> returns the mainfile's path
 within the project. The <code>mainfile</code> key returns file information instead.
 In archive metadata, the field <code>mainfile</code> contains the path string.</p>
@@ -4751,6 +4750,8 @@ knowing their IDs in advance. The search settings go in
 <li>The <code>"*"</code> key directly under <code>search</code> specifies what to return for each
   matching entry on the current page.</li>
 </ul>
+<p>A <code>search</code> uses its own filters. Nesting it under a project does not limit
+the results to that project.</p>
 <p>For an example request and response, see
 <a href="../howto/manage/program/graph_api.html#find-entries-by-metadata-and-retrieve-selected-data">How-to guides &gt; ... &gt; Make Graph API calls &gt; Find entries by metadata and retrieve selected data</a>.
 The How-to also shows how to look up searchable fields.</p>
@@ -4874,7 +4875,7 @@ archive. What NOMAD returns depends on what the request selects:</p>
 <li>By default, selecting just the reference field with <code>"*"</code> or
   <code>"directive": "plain"</code> returns the stored reference string without retrieving
   the target.</li>
-<li>Setting <code>"directive": "resolved"</code> on the reference retrieves the target.
+<li>Setting <code>"directive": "resolved"</code> on the reference requests the target.
   Naming a field beneath the reference, as in <code>"section": {"name": "*"}</code>, also
   follows it, even with <code>plain</code>.</li>
 </ul>
@@ -4887,7 +4888,9 @@ deployment. The Graph API does not resolve references across deployments.</p>
 </code></pre></div>
 <p>If the target is missing or inaccessible, the response keeps the original
 reference and omits the target. An <code>ARCHIVEERROR</code> in the archive's <code>m_errors</code>
-explains why.</p>
+explains why. If NOMAD finds the target but cannot read its data, the path can
+still be rewritten even if the target is absent or <code>null</code> in the response.
+Check <code>m_errors</code> in the affected part of the response.</p>
 <p><code>resolve_depth: 1</code> follows one reference along each path. Further references
 are left unresolved without an error. This limit counts references followed,
 not levels of nesting in the archive. Without a resolution limit, NOMAD can
@@ -4952,6 +4955,8 @@ path includes the requested <code>all_base_sections</code> list:</p>
 stored in an entry appear under <code>definitions</code> in the archive that defines
 them. The returned path specifies the location; the package name and section
 index in the example are not fixed.</p>
+<p>For an example that follows the returned path, see
+<a href="../howto/manage/program/graph_api.html#retrieve-the-schema-definition-for-an-archive-section">How-to guides &gt; ... &gt; Make Graph API calls &gt; Retrieve the schema definition for an archive section</a>.</p>
 <h3 id="definition-options">Definition options<a class="headerlink" href="#definition-options" title="Permanent link">¶</a></h3>
 <table>
 <thead>
@@ -4983,6 +4988,9 @@ index in the example are not fixed.</p>
 </tr>
 </tbody>
 </table>
+<p>Set <code>m_def_format</code> in the archive section's own <code>m_request</code>, for example
+<code>inputs[1].m_request</code> for the second workflow input. Do not set it inside
+<code>m_def.m_request</code>.</p>
 <p><code>"directive": "resolved"</code> follows references to related definitions, such as
 the sections in <code>base_sections</code>. The <code>depth</code> and <code>resolve_depth</code> settings
 limit how far it follows them.</p>
@@ -4992,8 +5000,8 @@ example, <code>"include": ["metainfo/nomad.datamodel.data/*"]</code> matches the
 shown above. A filter can omit a definition even if its pointer still appears.</p>
 <h3 id="registered-schema-packages">Registered schema packages<a class="headerlink" href="#registered-schema-packages" title="Permanent link">¶</a></h3>
 <p>The top-level <code>metainfo</code> key supports direct lookup by registered package
-name. For example, <code>{"metainfo": {"nomad.datamodel.data": "*"}}</code> retrieves
-that package without starting from an archive.</p>
+name. For example, <code>{"metainfo": {"nomad.datamodel.metainfo.workflow": "*"}}</code>
+retrieves the workflow package without starting from an archive.</p>
 <p>To list registered packages by page, set <code>page</code> (starting at 1) and
 <code>page_size</code> under <code>metainfo.m_request.pagination</code>. The response contains
 packages keyed by name, with page information at
@@ -5033,7 +5041,9 @@ response, see
 <p>For file contents, see <a href="../howto/manage/program/download.html">How-to guides &gt; ... &gt; Download data</a>.</p>
 <h3 id="directory-listings">Directory listings<a class="headerlink" href="#directory-listings" title="Permanent link">¶</a></h3>
 <p>Nest path components under <code>files</code> to select a directory. The <code>".."</code> key
-moves up one level within the project's file tree.</p>
+moves up one level within the project's file tree. Listings can include
+nested contents by default. Set <code>"depth": 1</code> in the directory's <code>m_request</code>
+to list only its immediate files and subdirectories.</p>
 <p>By default, the listing returns page 1 with up to 10 items in ascending order,
 with directories first. Set <code>page</code> (starting at 1), <code>page_size</code>, or <code>order</code>
 (<code>asc</code> or <code>desc</code>) in the directory's <code>m_request.pagination</code> (<code>RawDirPagination</code>).
@@ -5043,6 +5053,8 @@ directory in the response, or under <code>files</code> for the project root.</p>
 relative to the project root. They filter the items after the page is
 selected, so a filtered page can have fewer items than <code>page_size</code>. The
 reported <code>total</code> is the count before these filters.</p>
+<p>For an example request and response, see
+<a href="../howto/manage/program/graph_api.html#list-files-in-a-project-directory">How-to guides &gt; ... &gt; Make Graph API calls &gt; List files in a project directory</a>.</p>
 <h2 id="errors-and-partial-results">Errors and partial results<a class="headerlink" href="#errors-and-partial-results" title="Permanent link">¶</a></h2>
 <p>Configuration errors can return HTTP 400. Other invalid graph requests can
 return HTTP 422. Authentication or permission checks can also reject the
