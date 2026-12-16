@@ -67,9 +67,8 @@ and `metadata` do not require another ID.
 
 `users` does not support `m_request.query` or `m_request.pagination`. These
 options can still be used on nested collections such as `users/me/uploads`.
-For example,
-`{"users": {"me": {"uploads": {"*": {"upload_name": "*"}}}}}`
-requests a page of projects associated with the authenticated user.
+For an example request and response, see
+[How-to guides > ... > Make Graph API calls > List projects associated with your account](../howto/manage/program/graph_api.md#list-projects-associated-with-your-account).
 
 On an entry processing record, `mainfile_path` returns the mainfile's path
 within the project. The `mainfile` key returns file information instead.
@@ -143,6 +142,9 @@ knowing their IDs in advance. The search settings go in
   loads from the index. It does not load fields from stored archives.
 - The `"*"` key directly under `search` specifies what to return for each
   matching entry on the current page.
+
+A `search` uses its own filters. Nesting it under a project does not limit
+the results to that project.
 
 For an example request and response, see
 [How-to guides > ... > Make Graph API calls > Find entries by metadata and retrieve selected data](../howto/manage/program/graph_api.md#find-entries-by-metadata-and-retrieve-selected-data).
@@ -238,7 +240,7 @@ archive. What NOMAD returns depends on what the request selects:
 - By default, selecting just the reference field with `"*"` or
   `"directive": "plain"` returns the stored reference string without retrieving
   the target.
-- Setting `"directive": "resolved"` on the reference retrieves the target.
+- Setting `"directive": "resolved"` on the reference requests the target.
   Naming a field beneath the reference, as in `"section": {"name": "*"}`, also
   follows it, even with `plain`.
 
@@ -254,7 +256,9 @@ uploads/<project-id>/entries/<entry-id>/archive/<section-path>
 
 If the target is missing or inaccessible, the response keeps the original
 reference and omits the target. An `ARCHIVEERROR` in the archive's `m_errors`
-explains why.
+explains why. If NOMAD finds the target but cannot read its data, the path can
+still be rewritten even if the target is absent or `null` in the response.
+Check `m_errors` in the affected part of the response.
 
 `resolve_depth: 1` follows one reference along each path. Further references
 are left unresolved without an error. This limit counts references followed,
@@ -318,6 +322,9 @@ stored in an entry appear under `definitions` in the archive that defines
 them. The returned path specifies the location; the package name and section
 index in the example are not fixed.
 
+For an example that follows the returned path, see
+[How-to guides > ... > Make Graph API calls > Retrieve the schema definition for an archive section](../howto/manage/program/graph_api.md#retrieve-the-schema-definition-for-an-archive-section).
+
 ### Definition options
 
 | Option | Behavior |
@@ -327,6 +334,10 @@ index in the example are not fixed.
 | `include_definition: both` | Include definitions for standard and specialized sections. |
 | `export_whole_package: true` | Export the whole package that contains the selected definition. |
 | `m_def_format: short` | Return a `<qualified-name>@<definition-id>` string instead of the pointer object. This option alone does not export the definition. |
+
+Set `m_def_format` in the archive section's own `m_request`, for example
+`inputs[1].m_request` for the second workflow input. Do not set it inside
+`m_def.m_request`.
 
 `"directive": "resolved"` follows references to related definitions, such as
 the sections in `base_sections`. The `depth` and `resolve_depth` settings
@@ -340,8 +351,8 @@ shown above. A filter can omit a definition even if its pointer still appears.
 ### Registered schema packages
 
 The top-level `metainfo` key supports direct lookup by registered package
-name. For example, `{"metainfo": {"nomad.datamodel.data": "*"}}` retrieves
-that package without starting from an archive.
+name. For example, `{"metainfo": {"nomad.datamodel.metainfo.workflow": "*"}}`
+retrieves the workflow package without starting from an archive.
 
 To list registered packages by page, set `page` (starting at 1) and
 `page_size` under `metainfo.m_request.pagination`. The response contains
@@ -372,7 +383,9 @@ For file contents, see {{ nav_link("howto/manage/program/download.md", breadcrum
 ### Directory listings
 
 Nest path components under `files` to select a directory. The `".."` key
-moves up one level within the project's file tree.
+moves up one level within the project's file tree. Listings can include
+nested contents by default. Set `"depth": 1` in the directory's `m_request`
+to list only its immediate files and subdirectories.
 
 By default, the listing returns page 1 with up to 10 items in ascending order,
 with directories first. Set `page` (starting at 1), `page_size`, or `order`
@@ -384,6 +397,9 @@ directory in the response, or under `files` for the project root.
 relative to the project root. They filter the items after the page is
 selected, so a filtered page can have fewer items than `page_size`. The
 reported `total` is the count before these filters.
+
+For an example request and response, see
+[How-to guides > ... > Make Graph API calls > List files in a project directory](../howto/manage/program/graph_api.md#list-files-in-a-project-directory).
 
 ## Errors and partial results
 

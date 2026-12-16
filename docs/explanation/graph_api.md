@@ -309,18 +309,20 @@ in that field's `m_request` object:
 }
 ```
 
-With `"directive": "resolved"` in the same `m_request` object, NOMAD puts
-the linked data under the top-level `uploads` key in the response, even if
-the request doesn't include that key. The reference field contains a path
-to the linked data in the response. Multiple references can then point to
-one copy instead of repeating the same data.
+With `"directive": "resolved"` in the same `m_request` object, NOMAD tries
+to retrieve the linked data. When successful, it puts the data under the
+top-level `uploads` key in the response, even if the request has no `uploads`
+key. NOMAD rewrites the reference to point there, so multiple references
+can point to one copy instead of repeating the same data.
 
 Referenced data can itself contain references to other data, forming chains
 of links. Setting `resolve_depth` limits how many references NOMAD follows
 along each path, which can reduce the response size. It doesn't limit how
 many levels of nested data are returned from a linked section. If a target
 is missing or inaccessible, the response keeps the original reference
-without including the data it points to.
+without including the data it points to. If NOMAD finds the target but cannot
+read its data, the response can contain a rewritten path without the linked
+data.
 
 **Related pages:** [How-to guides > ... > Make Graph API calls > Follow an archive reference](../howto/manage/program/graph_api.md#follow-an-archive-reference);
 [Reference > Graph API > Archive references](../reference/graph_api.md#archive-references).

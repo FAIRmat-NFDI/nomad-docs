@@ -556,7 +556,7 @@ for looking up a package by name with `metainfo`.
 ## Follow an archive reference
 
 An archive reference points to data elsewhere in the same archive or in
-another entry's archive. Resolving the reference includes the linked data
+another entry's archive. Resolve the reference to request the linked data
 in the same response.
 
 Start `request.json` with the top-level key `"entries"` and add `"archive"`
@@ -621,6 +621,10 @@ referenced data in the same response. In this example, the path ends in
   }
 }
 ```
+
+If the path is rewritten but its target is absent or `null`, check `m_errors`
+in the response. A rewritten path does not guarantee that the linked data was
+returned.
 
 **Related pages:** [Explanation > Graph API > Resolving archive references](../../../explanation/graph_api.md#resolving-archive-references);
 [Reference > Graph API > Archive references](../../../reference/graph_api.md#archive-references).
