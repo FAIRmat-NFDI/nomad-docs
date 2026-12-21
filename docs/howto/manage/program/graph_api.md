@@ -1,1033 +1,150 @@
 # How to make Graph API calls
 
-## What you will learn
+Use the Graph API to retrieve selected fields from related projects, entries,
+and archives in one request. Choose a task based on what you already know:
 
-- How to implement flexible and accurate data fetching with a [GraphQL](https://graphql.org/){:target="_blank" rel="noopener"}-like API.
+- **Project ID:** [Retrieve a project's name and creation time](#retrieve-a-projects-name-and-creation-time)
+  or [Retrieve entries in a project](graph_api.md#list-entries-in-a-project).
+- **Entry ID:** [Retrieve selected data for a known entry](#retrieve-selected-data-for-a-known-entry).
+- **No entry or project ID:** [Find entries by metadata and retrieve selected data](#find-entries-by-metadata-and-retrieve-selected-data)
+  or [List projects associated with your account](#list-projects-associated-with-your-account).
 
-## Recommended preparation
+For how a Graph request follows relationships, see
+{{ nav_link("explanation/graph_api.md", breadcrumb=True) }}.
 
-- {{ nav_link("howto/manage/program/api.md", breadcrumb=True) }}
+## Before you begin
 
-## Further resources
+The examples use `curl`. Set `NOMAD_API_URL` to your deployment's full API base
+URL. For NOMAD Central:
 
-- [GraphQL](https://graphql.org/){:target="_blank" rel="noopener"}
-
-## Overview
-
-While REST works well for simple data fetching, it often requires multiple requests when building complex pages, since each endpoint provides a fixed response format. Hence queries may under- or over-fetch with respect to the requested data. GraphQL addresses this by letting clients request exactly the fields they need across related resources in a single query, reducing round trips.
-
-NOMAD mimics this behaviour with a GraphQL-like API, available at the `/graph/query` endpoint (see the [NOMAD API Dashboard](https://nomad-lab.eu/backend/api/v1/extensions/docs){:target="_blank" rel="noopener"}).
-
-??? note "Technical Note"
-    The implementation can be categorized as a GraphQL-like API powered by the REST-style framework FastAPI, rather than GraphQL itself.
-    This architectural choice allows for NOMAD's support of dynamic schemas, circumventing GraphQL's static schema requirements.
-
-## Basic Data Fetching
-
-Imagine there is an example upload with the upload ID `<example_upload_id>`. The metadata of this upload is stored in MongoDB.
-
-If one uses the endpoint `/uploads/{upload_id}` to fetch the upload metadata (see [NOMAD API Dashboard](https://nomad-lab.eu/backend/api/v1/extensions/docs){:target="_blank" rel="noopener"}),
-the response would look like:
-
-```json
-{
-  "uploads":{
-    "<example_upload_id>":{
-      "process_running":true,
-      "current_process":"process_upload",
-      "process_status":"WAITING_FOR_RESULT",
-      "last_status_message":"Waiting for results (level 0)",
-      "complete_time":"2025-05-27T10:03:54.115000",
-      "upload_id":"<example_upload_id>",
-      "upload_name":"Free energy simulation",
-      "upload_create_time":"2025-05-27T10:03:35.048000",
-      "published":false,
-      "with_embargo":false,
-      "embargo_length":0,
-      "license":"CC BY 4.0"
-    }
-  }
-}
+```sh
+export NOMAD_API_URL="https://nomad-lab.eu/backend/api/v1"
 ```
 
-What if you would like the response to return only `upload_name`?
-With GraphQL, one simply needs to '**ask for what you need**', following the structure of the data.
-Such a request would look like:
+For other deployments, see
+[Reference > REST API > API discovery and base URLs](../../../reference/api.md#api-discovery-and-base-urls).
 
-```json
-{
-  "uploads":{
-    "<example_upload_id>":{
-      "upload_name":"I want this!",
-    }
-  }
-}
+Most examples in this guide can be run with project or entry IDs from
+NOMAD Central or your own NOMAD Oasis deployment, as long as you can access
+the corresponding data. Examples with a fixed ID use public data on NOMAD
+Central. If you use your own data, adjust any search filters or archive
+paths that depend on the fields or sections available in your deployment
+or entry.
+
+The public-data examples do not require authentication. To query non-public
+data your account can access, follow
+[How-to guides > ... > Authenticate programmatically > Create a PAT](auth.md#create-a-pat)
+and select `graph:read` instead of `uploads:read`. Then set `NOMAD_PAT` as shown
+in [How-to guides > ... > Authenticate programmatically > Use a PAT](auth.md#use-a-pat).
+
+### How to send the request for each task
+
+To make a Graph API call, save the task's JSON as `request.json`, replacing
+any placeholders. Send the file in a `POST` request to `/graph/query`:
+
+```sh
+curl --fail-with-body --silent --show-error \
+  "$NOMAD_API_URL/graph/query" \
+  -H 'Accept: application/json' \
+  -H 'Content-Type: application/json' \
+  --data-binary @request.json
 ```
 
-But it is not practical to use a string to express potentially complex intentions.
-Instead, we want to use a more structured way to express the request.
-To this end, NOMAD defines a request configuration model ([RequestConfig]) (sometimes referred to as 'config' or 'request config'):
-
-```py
-class RequestConfig(BaseModel):
-    """
-    A class to represent the query configuration.
-    An instance of `RequestConfig` shall be attached to each required field.
-    The `RequestConfig` is used to determine the following.
-        1. Whether the field should be included/excluded.
-        2. For reference, whether the reference should be resolved, and how to resolve it.
-    Each field can be handled differently.
-    """
-
-    directive: DirectiveType = Field(
-        DirectiveType.plain,
-        description="""
-        Indicate whether to include or exclude the current quantity/section.
-        References can be resolved using `resolved`.
-        The `*` is a shortcut of `plain`.
-        """,
-    )
-
-    # ... other fields omitted for brevity ...
-```
-
-The complete definition of `RequestConfig` can be found in [`nomad/graph/model.py`](https://github.com/FAIRmat-NFDI/nomad/blob/develop/nomad/graph/model.py){:target="_blank" rel="noopener"}.
-
-To fetch the desired field, the `RequestConfig` can be attached under the key `m_request`:
-
-```json hl_lines="4"
-{
-  "uploads":{
-    "<example_upload_id>":{
-      "upload_name":{"m_request":{"directive":"plain"}}
-    }
-  }
-}
-```
-
-The `plain` directive tells the server to include the field in the response.
-
-Now it is possible to fetch a collection of desired quantities from the upload metadata.
-For example, if one wants to fetch the `upload_name` and `upload_create_time`, the request would be:
-
-```json
-{
-  "uploads":{
-    "<example_upload_id>":{
-      "upload_name":{"m_request":{"directive":"plain"}},
-      "upload_create_time":{"m_request":{"directive":"plain"}}
-    }
-  }
-}
-```
-
-### Existing Data Resources
-
-There are a few existing data resources (called documents) stored in MongoDB (see [NOMAD API Dashboard](https://nomad-lab.eu/backend/api/v1/extensions/docs){:target="_blank" rel="noopener"} for more details):
-
-1. `uploads`: The metadata of an upload, including, `upload_id`, `upload_name`, `main_author`, etc.
-2. `entries`: The metadata of an entry, including, `entry_id`, `entry_create_time`, `mainfile`, etc.
-3. `datasets`: A retained backend resource for existing dataset collections,
-   including `dataset_id`, `dataset_name`, `user_id`, etc. The GUI can resolve
-   and display these datasets, but projects are the current user-facing unit.
-4. `groups`: The metadata of a user group, including, `owner`, `members`, etc.
-
-One can apply the same logic to fetch data from these structures.
-For example, to fetch the `entry_id` and `entry_create_time` of an entry with ID `<example_entry_id>`, the request would look like this:
-
-```json
-{
-  "entries":{
-    "<example_entry_id>":{
-      "entry_id":{"m_request":{"directive":"plain"}},
-      "entry_create_time":{"m_request":{"directive":"plain"}}
-    }
-  }
-}
-```
-
-The top-level keys should be one of `uploads`, `entries`, `datasets`, or `groups` to indicate which data resource to query.
-
-## Navigating the Graph Structure
-
-<!-- The previous sections cover how to fetch data from existing data structures, using only isolated "nodes".
-To leverage the graph structure capabilities and navigate from one data structure to another, we need to introduce 'edges' to link 'nodes' together. -->
-
-The data structures in NOMAD are inherently linked together.
-For example, an upload is a collection of entries, an entry corresponding to an archive, a user group is a collection of users,
-each user may be the owner of several uploads, etc.
-
-Thus, it is natural to link these data structures together via **special tokens**, acting as edges of a graph containing the NOMAD data structures as nodes.
-The following schematic illustrates this graph structure:
-
-![NOMAD graph](./images/graph.svg)
-
-For example, if there is an upload with ID `<example_upload_id>`, and it has an entry with ID `<example_entry_id>`,
-the request to fetch the `entry_id` and `entry_create_time` of the entry, together with `upload_create_time` in the upload, would look like this.
-
-```json hl_lines="5"
-{
-  "uploads": {
-    "<example_upload_id>": {
-      "upload_create_time": {"m_request": {"directive": "plain"}},
-      "entries": {
-        "<example_entry_id>": {
-          "entry_id": {"m_request": {"directive": "plain"}},
-          "entry_create_time": {"m_request": {"directive": "plain"}}
-        }
-      }
-    }
-  }
-}
-```
-
-Here the special token `entries` is used to navigate from the upload to the entry.
-If needed, one can further navigate from the entry to the archive, or from the upload to the file system, etc.
-This is the essence of the graph: to link data structures together via edges, allowing for complex queries and data retrieval.
-
-??? note "Technical Note"
-      These special tokens do not exist in the original documents stored in MongoDB, but are defined by the graph API to establish the relationships between the data structures.
-
-### Fuzzy Fetching
-
-Imagine we start with an upload with a known ID `<example_upload_id>`, and we want to find all entries that belong to this upload.
-How can we achieve this without knowing the exact entry IDs?
-
-One can use the special key `*` to represent all entries under the upload as follows:
-
-```json hl_lines="5"
-{
-  "uploads": {
-    "<example_upload_id>": {
-      "entries": {
-        "*": {
-          "entry_id": {"m_request": {"directive": "plain"}},
-          "entry_create_time": {"m_request": {"directive": "plain"}}
-        }
-      }
-    }
-  }
-}
-```
-
-!!! warning "Attention"
-    The `*` wildcard is not universal and only works for fixed, NOMAD-wide schemas.
-    This means it can only be used to represent `upload_id`, `entry_id`, `dataset_id`, etc., for data that follows a fixed schema (e.g., MongoDB).
-    It won't work for archive data, the corresponding metainfo (definitions), and alike.
-
-### Fuzzy Querying
-
-The request configuration allows one to perform fuzzy queries to further filter data before fetching via the `query` and `pagination` fields:
-
-```py hl_lines="4-24"
-class RequestConfig(BaseModel):
-    # ... other fields omitted for brevity ...
-
-    pagination: None | dict = Field(
-        None,
-        description="""
-        The pagination configuration used for MongoDB search.
-        This setting does not propagate to its children.
-        For Token.ENTRIES, Token.UPLOADS and Token.DATASETS, different validation rules apply.
-        Please refer to `DatasetPagination`, `UploadProcDataPagination`, `MetadataPagination` for details.
-        """,
-    )
-    query: None | dict = Field(
-        None,
-        description="""
-        The query configuration used for either mongo or elastic search.
-        This setting does not propagate to its children.
-        It can only be defined at the root levels including Token.ENTRIES, Token.UPLOADS and 'm_datasets'.
-        For Token.ENTRIES, the query is used in elastic search. It must comply with `WithQuery`.
-        For Token.UPLOADS, the query is used in mongo search. It must comply with `UploadProcDataQuery`.
-        For Token.DATASETS, the query is used in mongo search. It must comply with `DatasetQuery`.
-        For Token.GROUPS, the query is used in mongo search. It must comply with `UserGroupQuery`.
-        """,
-    )
-
-    # ... other fields omitted for brevity ...
-```
+If you're using a PAT, add `-H "Authorization: Bearer ${NOMAD_PAT}"` to the
+command.
 
 !!! note
-    To avoid performance issues, the server will paginate the results by default.
+    For each task in this how-to, use its JSON in `request.json` and run the
+    same command. Check for HTTP errors and for `m_errors` in the JSON response:
+    the request can return HTTP 200 even if part of it fails. See
+    [Reference > Graph API > Errors and partial results](../../../reference/graph_api.md#errors-and-partial-results).
 
-To instruct the server to perform a query, one needs to attach a request config with valid `query` and `pagination` (optional) alongside the `m_request` key under the **root** level.
-The **root** level is the top-level following the **special tokens**, such as `uploads`, `entries`, etc.
+## Retrieve a project's name and creation time
 
-Combined with fuzzy fetching, one can perform filter and fetch.
-For example, if one wants to fetch all entries under an upload with a specific parser name, the request would be:
+Use the example `request.json` below to retrieve a project's name and creation
+time. Start with the top-level key `"uploads"`. Replace `<project-id>` under
+it with the project's ID, then select `"upload_name"` and
+`"upload_create_time"` under that ID.
 
-```json hl_lines="6"
+To look up a project ID in the GUI, see
+[How-to guides > ... > Download data > Download a whole project](download.md#download-a-whole-project).
+
+`request.json`:
+
+```json hl_lines="4-5"
 {
-  "uploads":{
-    "<example_upload_id>":{
-      "entries":{
-        "m_request":{ "query":{ "parser_name":"desired_parser" } },
-        "*":{
-          "entry_id":{ "m_request":{ "directive":"plain" } },
-          "entry_create_time":{ "m_request":{ "directive":"plain" } }
-        }
-      }
+  "uploads": {
+    "<project-id>": {
+      "upload_name": {"m_request": {"directive": "plain"}},
+      "upload_create_time": {"m_request": {"directive": "plain"}}
     }
   }
 }
 ```
 
-Both the query and the pagination fields must comply with the underlying models, depending on the specific token (see [NOMAD API Dashboard](https://nomad-lab.eu/backend/api/v1/extensions/docs){:target="_blank" rel="noopener"}).
+Look under `uploads/<project-id>` in the response for the project name and
+creation time. Example response fragment:
 
-## Accessing archives
+```json hl_lines="4-5"
+{
+  "uploads": {
+    "<project-id>": {
+      "upload_name": "Example project",
+      "upload_create_time": "2026-01-15T12:00:00Z"
+    }
+  }
+}
+```
 
-The [Basic Data Fetching](#basic-data-fetching) functionality can be extended to fetching NOMAD archives.
-An archive is the processed data of an entry, which is stored on the file system as a binary file.
-Each archive thus corresponds to an entry, and the corresponding entry ID can be used as the unique identifier to access the archive.
-In the graph system, the archive is linked to the corresponding entry via the special token `archive`.
-Thus, to fetch the contents of an archive with entry ID `<example_entry_id>`, one can use the following query:
+In the request, you can replace
+`"upload_name": {"m_request": {"directive": "plain"}}` with
+`"upload_name": "*"`. Both return the project's name. The examples below
+use `"*"` as a value for plain retrieval and specify `"directive": "resolved"`
+to follow an archive reference.
+
+## Retrieve entries in a project { #list-entries-in-a-project }
+
+To retrieve selected fields for entries in a project, start `request.json`
+with the top-level key `"uploads"` and add `"entries"` under
+`uploads/<project-id>`. Use the `"*"` key inside `"entries"` to select which
+fields to return for each entry on the current page.
+
+`request.json`:
 
 ```json hl_lines="4-6"
 {
-   "entries":{
-      "<example_entry_id>":{
-         "archive":{
-            "m_request":{ "directive":"plain" }
-         }
+  "uploads": {
+    "<project-id>": {
+      "entries": {
+        "m_request": {"pagination": {"page_size": 5}},
+        "*": {"entry_id": "*", "mainfile_path": "*"}
       }
-   }
+    }
+  }
 }
 ```
 
-The `plain` directive means 'just return the data as it is'. Other directives are introduced in the following sections.
+The `"page_size": 5` setting under `m_request.pagination` sets a maximum of
+five entries per page. For each entry on the page, the selection under `"*"`
+returns its ID and mainfile path. Look for those fields under
+`uploads/<project-id>/entries/<entry-id>`.
 
-In the following, let's use the random entry ID `x36WdKPMctUOkjXMyV8oQq2zWcSx` to make things more concrete. Our request to fetch the archive becomes:
+Example response fragment showing the last entry on the page and the
+next-page value:
 
-```json hl_lines="3-6"
+```json hl_lines="7 10-12"
 {
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "m_request":{ "directive":"plain" }
-         }
-      }
-   }
-}
-```
-
-This request can be perform in practice with `curl`:
-
-```bash
-curl -X 'POST' \
-'https://nomad-lab.eu/backend/api/v1/graph/query' \
--H 'accept: application/json' \
--H 'Content-Type: application/json' \
--d '{
-"entries":{ "x36WdKPMctUOkjXMyV8oQq2zWcSx":{ "archive":{ "m_request":{ "directive":"plain" } } } }
-}'
-```
-
-### Nested Fetching
-
-The archive is `JSON` compatible, which means it is effectively a `JSON` object, with a tree-like structure.
-Thus, one can apply the exact same fetching logic as in [Accessing archives](#accessing-archives), while 'expressing' the intention to fetch data from any level of the tree.
-For example, if one wants to fetch `n_quantities` under `metadata`, a subsection of the archive root, the request would be:
-
-```json hl_lines="6"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "metadata":{
-               "n_quantities":{ "m_request":{ "directive":"plain" } }
-            }
-         }
-      }
-   }
-}
-```
-
-The response of the above request is:
-
-```json hl_lines="6"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "metadata":{
-               "n_quantities":12427
-            }
-         }
-      }
-   }
-}
-```
-
-Note that the response and the request have the same structure, with the intended data returned in lieu of the response config.
-
-### Advanced Fetching
-
-#### List Slicing
-
-If the target data is a list, it is possible to extract a slice of the list by using the `index` field in the request configuration.
-
-The following request fetches the **second** (0-indexed) element of the `processing_logs` list in the archive of the entry with ID `x36WdKPMctUOkjXMyV8oQq2zWcSx`:
-
-```json hl_lines="6"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "processing_logs":{
-               "m_request":{ "directive":"plain", "index":[ 1 ] }
-            }
-         }
-      }
-   }
-}
-```
-
-The exact data will be returned in the corresponding position.
-Since the first element is not requested, it will be `null` in the response:
-
-```json hl_lines="6-17"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "processing_logs":[
-               null,
-               {
-                  "event":"Reading force field from tpr not yet supported for Gromacs 2024. Interactions will not be stored",
-                  "proc":"Entry",
-                  "process":"process_entry",
-                  "process_worker_id":"RhqUJg02RQ-06EReb8BWZA",
-                  "parser":"atomisticparsers:gromacs_parser_entry_point",
-                  "step":"atomisticparsers:gromacs_parser_entry_point",
-                  "logger":"nomad.processing",
-                  "timestamp":"2025-05-27 09:39.20",
-                  "level":"WARNING"
-               }
-            ]
-         }
-      }
-   }
-}
-```
-
-Apart from using the `index` field, one can alternatively use the indexing syntax in the key.
-For example, the above request can be equivalently written as:
-
-```json hl_lines="5"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "processing_logs[1]":{ "m_request":{ "directive":"plain" } }
-         }
-      }
-   }
-}
-```
-
-This format allows flexible nesting.
-
-!!! tip
-    **Range Slicing:** It is possible to assign both start and end indices to the `index` field.
-    For example, `index: [1, 3]` will return the second to the fourth elements (both inclusive).
-    Using the indexing key, it is equivalent to `key[1:3]`.
-
-#### Limiting Depth
-
-Sometimes, it is only necessary to know what the archive contains, without needing to fetch all the data.
-In such cases, one can limit the depth of the request by using the `depth` field in the request configuration.
-The following request fetches the archive of the entry `x36WdKPMctUOkjXMyV8oQq2zWcSx` with a depth limit of 1:
-
-```json hl_lines="7"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "m_request":{
-               "directive":"plain",
-               "depth":1
-            }
-         }
-      }
-   }
-}
-```
-
-The response will contain only the top-level fields of the archive, without any nested data.
-
-```json hl_lines="5-9"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "processing_logs":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/processing_logs",
-            "run":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run",
-            "workflow2":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/workflow2",
-            "metadata":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/metadata",
-            "results":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/results"
-         }
-      }
-   }
-}
-```
-
-The values of each field will be replaced by internal reference strings to indicate that the data is available but not fetched.
-
-There is one exception:
-If the value is a primitive (like a string, number, boolean, etc.), it is always returned as is.
-This is because generating internal reference strings for primitive values makes little sense and often has a negative impact on performance.
-
-#### Limiting Container Size
-
-Some archives may contain large lists or dictionaries, and not all of them may be needed.
-In such cases, one can limit the size of containers by using `max_list_size` and `max_dict_size` fields in the request configuration.
-The following request fetches the data with a maximum list size of 3:
-
-```json hl_lines="9"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "metadata":{
-               "optimade":{
-                  "m_request":{
-                     "directive":"plain",
-                     "max_list_size":3
-                  }
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-The response will contain only lists with a maximum of 3 elements, with longer lists being replaced by internal reference strings:
-
-```json hl_lines="44 46"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "metadata":{
-               "optimade":{
-                  "elements":[
-                     "K",
-                     "S",
-                     "W"
-                  ],
-                  "nelements":3,
-                  "elements_ratios":[
-                     0.007425742574257425,
-                     0.0024752475247524753,
-                     0.9900990099009901
-                  ],
-                  "chemical_formula_descriptive":"K3SW400",
-                  "chemical_formula_reduced":"K3SW400",
-                  "chemical_formula_hill":"K3SW400",
-                  "chemical_formula_anonymous":"A400B3C",
-                  "dimension_types":[
-                     1,
-                     1,
-                     1
-                  ],
-                  "lattice_vectors":[
-                     [
-                        35.59059935653863,
-                        0,
-                        0
-                     ],
-                     [
-                        0,
-                        35.59059935653863,
-                        0
-                     ],
-                     [
-                        0,
-                        0,
-                        38.11340132386931
-                     ]
-                  ],
-                  "cartesian_site_positions":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/metadata/optimade/cartesian_site_positions",
-                  "nsites":404,
-                  "species_at_sites":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/metadata/optimade/species_at_sites",
-                  "structure_features":[
-
-                  ],
-                  "species":[
-                     {
-                        "name":"W",
-                        "chemical_symbols":[
-                           "W"
-                        ],
-                        "concentration":[
-                           1
-                        ]
-                     },
-                     {
-                        "name":"S",
-                        "chemical_symbols":[
-                           "S"
-                        ],
-                        "concentration":[
-                           1
-                        ]
-                     },
-                     {
-                        "name":"K",
-                        "chemical_symbols":[
-                           "K"
-                        ],
-                        "concentration":[
-                           1
-                        ]
-                     }
-                  ]
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-The `max_dict_size` field works similarly for dictionaries: If the dictionary has more than the specified number of keys, it will be replaced by an internal reference string.
-
-#### Filtering Unknown Keys
-
-By providing either `include` or `exclude` fields in the request configuration, one can filter the keys of the archive:
-
-```json hl_lines="9"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "metadata":{
-               "optimade":{
-                  "m_request":{
-                     "directive":"plain",
-                     "include":[ "*element*" ]
-                  }
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-Both fields accept a list of keys to include or exclude. The corresponding response looks like:
-
-```json
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "metadata":{
-               "optimade":{
-                  "elements":[ "K", "S", "W" ],
-                  "nelements":3,
-                  "elements_ratios":[
-                     0.007425742574257425,
-                     0.0024752475247524753,
-                     0.9900990099009901
-                  ]
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-!!! note
-      `include` and `exclude` fields expect 'glob patterns'. Thus, if the `include` field is set to `*elements`, it will include all keys that end with `elements`.
-
-```json hl_lines="9"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "metadata":{
-               "optimade":{
-                  "m_request":{
-                     "directive":"plain",
-                     "include":[ "*elements" ]
-                  }
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-The corresponding response will look like:
-
-```json
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "metadata":{
-               "optimade":{
-                  "elements":[ "K", "S", "W" ],
-                  "nelements":3
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-Note the field `elements_ratios` is not included any more.
-
-<!-- TODO Clarify what deeper means exactly in the following note -->
-!!! note
-    Only one of the fields `include` and `exclude` can be used in a single request configuration.
-    In either case, the field will not be passed to deeper levels of the archive.
-
-#### Resolving References
-
-Archives may contain references that point to some other locations in the archive, or even to other entries.
-Conceptually it is similar to the soft links in file systems.
-By using a default request configuration, references will be returned as they are.
-The following request fetches the third `calculations_ref` under the path `workflow2/results`:
-
-```json hl_lines="7"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "workflow2":{
-               "results":{
-                  "calculations_ref[2]":{ "m_request":{ "directive":"plain" } }
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-The response will contain the reference string `#/run/0/calculation/2`, but not the data that it points to:
-
-```json hl_lines="10"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "workflow2":{
-               "results":{
-                  "calculations_ref":[
-                     null,
-                     null,
-                     "#/run/0/calculation/2"
-                  ]
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-??? note "various formats of references"
-    The format of the reference string may vary, depending on whether it is a reference to the same entry or to another entry.
-
-To resolve references, i.e., return the data that they point to, one should use the `resolved` directive instead of the default `plain` directive. For example:
-
-```json hl_lines="9"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "workflow2":{
-               "results":{
-                  "calculations_ref[2]":{
-                     "m_request":{
-                        "directive":"resolved",
-                        "max_list_size":2
-                     }
-                  }
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-Note that, for presentation purposes, this request also limits the size of the returned list to 2 elements. The corresponding response is:
-
-```json hl_lines="92 13 48-76"
-{
-   "uploads":{
-      "RzWMitKESo2dQmuE6uQB-Q":{
-         "entries":{
-            "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-               "archive":{
-                  "run":[
-                     {
-                        "calculation":[
-                           null,
-                           null,
-                           {
-                              "method_ref":"uploads/RzWMitKESo2dQmuE6uQB-Q/entries/x36WdKPMctUOkjXMyV8oQq2zWcSx/archive/run/0/method/0",
-                              "volume":4.8326900482177747e-26,
-                              "density":996.3873291015625,
-                              "pressure":-26484371.948242188,
-                              "pressure_tensor":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/calculation/2/pressure_tensor",
-                              "virial_tensor":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/calculation/2/virial_tensor",
-                              "enthalpy":-1.473205588040599e-17,
-                              "temperature":300.7535095214844,
-                              "step":6000,
-                              "time":1.2e-10,
-                              "energy":{
-                                 "total":{
-                                    "value":-1.4736888308472856e-17
-                                 },
-                                 "electrostatic":{
-                                    "value":0,
-                                    "short_range":0
-                                 },
-                                 "van_der_waals":{
-                                    "value":-1.724283145003578e-17,
-                                    "short_range":-1.724283145003578e-17
-                                 },
-                                 "kinetic":{
-                                    "value":2.5059431415629207e-18
-                                 },
-                                 "potential":{
-                                    "value":-1.724283145003578e-17
-                                 },
-                                 "pressure_volume_work":{
-                                    "value":4.832690154891482e-21
-                                 }
-                              },
-                              "x_gromacs_thermodynamics_contributions":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/calculation/2/x_gromacs_thermodynamics_contributions"
-                           }
-                        ],
-                        "method":[
-                           {
-                              "force_field":{
-                                 "model":[
-                                    {
-                                       "contributions":[
-                                          {
-                                             "type":"bond",
-                                             "n_interactions":5,
-                                             "n_atoms":2,
-                                             "atom_labels":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/method/0/force_field/model/0/contributions/0/atom_labels",
-                                             "atom_indices":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/method/0/force_field/model/0/contributions/0/atom_indices"
-                                          }
-                                       ]
-                                    }
-                                 ],
-                                 "force_calculations":{
-                                    "vdw_cutoff":1.2e-9,
-                                    "coulomb_type":"reaction_field",
-                                    "coulomb_cutoff":1.2,
-                                    "neighbor_searching":{
-                                       "neighbor_update_frequency":40,
-                                       "neighbor_update_cutoff":1.4e-9
-                                    }
-                                 }
-                              },
-                              "atom_parameters":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/method/0/atom_parameters"
-                           }
-                        ]
-                     }
-                  ]
-               }
-            }
-         }
-      }
-   },
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "workflow2":{
-               "results":{
-                  "calculations_ref":[
-                     null,
-                     null,
-                     "uploads/RzWMitKESo2dQmuE6uQB-Q/entries/x36WdKPMctUOkjXMyV8oQq2zWcSx/archive/run/0/calculation/2"
-                  ]
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-The first thing to note here is that the reference string has been normalized to `uploads/RzWMitKESo2dQmuE6uQB-Q/entries/x36WdKPMctUOkjXMyV8oQq2zWcSx/archive/run/0/calculation/2`.
-By default, the 'extra' data requested (here, the resolved data) will be added under the fixed response path: `uploads/<upload_id>/entries/<entry_id>/archive/<path_to_data>`.
-This applies even when this path differs from the one specified in the original request, and is unaffected by any other factors, even if it is a reference to the same entry.
-This is a valid path that can be used to access the data in the **same** response.
-The motivation is to produce a response that is as self-contained as possible.
-
-The second thing to note is that the target `calculation` contains a further reference `method_ref` that points to the method used for the calculation.
-This reference is also resolved, and the corresponding data is fetched and included in the response.
-In general, whenever the `resolved` directive is specified, all references will be recursively resolved such that the response contains all the data that is reachable from the original reference.
-
-#### Controlling Reference Resolution
-
-It is **not always** desired to resolve all references.
-It is also possible to control how deep the references should be resolved by assigning a `resolve_depth` field in the request configuration.
-For example, the following request will resolve only one level of references:
-
-```json hl_lines="11"
-{
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "workflow2":{
-               "results":{
-                  "calculations_ref[2]":{
-                     "m_request":{
-                        "directive":"resolved",
-                        "max_list_size":2,
-                        "resolve_depth":1
-                     }
-                  }
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-As can be seen in the response, the first `method` is no longer resolved, since it belongs to the second level of references.
-Every resolution/redirection is counted as one level.
-
-```json hl_lines="13"
-{
-   "uploads":{
-      "RzWMitKESo2dQmuE6uQB-Q":{
-         "entries":{
-            "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-               "archive":{
-                  "run":[
-                     {
-                        "calculation":[
-                           null,
-                           null,
-                           {
-                              "method_ref":"#/run/0/method/0",
-                              "volume":4.8326900482177747e-26,
-                              "density":996.3873291015625,
-                              "pressure":-26484371.948242188,
-                              "pressure_tensor":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/calculation/2/pressure_tensor",
-                              "virial_tensor":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/calculation/2/virial_tensor",
-                              "enthalpy":-1.473205588040599e-17,
-                              "temperature":300.7535095214844,
-                              "step":6000,
-                              "time":1.2e-10,
-                              "energy":{
-                                 "total":{
-                                    "value":-1.4736888308472856e-17
-                                 },
-                                 "electrostatic":{
-                                    "value":0,
-                                    "short_range":0
-                                 },
-                                 "van_der_waals":{
-                                    "value":-1.724283145003578e-17,
-                                    "short_range":-1.724283145003578e-17
-                                 },
-                                 "kinetic":{
-                                    "value":2.5059431415629207e-18
-                                 },
-                                 "potential":{
-                                    "value":-1.724283145003578e-17
-                                 },
-                                 "pressure_volume_work":{
-                                    "value":4.832690154891482e-21
-                                 }
-                              },
-                              "x_gromacs_thermodynamics_contributions":"__INTERNAL__:../uploads/RzWMitKESo2dQmuE6uQB-Q/archive/x36WdKPMctUOkjXMyV8oQq2zWcSx#/run/0/calculation/2/x_gromacs_thermodynamics_contributions"
-                           }
-                        ]
-                     }
-                  ]
-               }
-            }
-         }
-      }
-   },
-   "entries":{
-      "x36WdKPMctUOkjXMyV8oQq2zWcSx":{
-         "archive":{
-            "workflow2":{
-               "results":{
-                  "calculations_ref":[
-                     null,
-                     null,
-                     "uploads/RzWMitKESo2dQmuE6uQB-Q/entries/x36WdKPMctUOkjXMyV8oQq2zWcSx/archive/run/0/calculation/2"
-                  ]
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-## Accessing Definitions
-
-### Basic Usage
-
-The NOMAD archives are collections of sections, each would have its schema/definition.
-One may also want to access the corresponding definition to properly interpret the data.
-To illustrate, we use the following sample archive with custom definition as an example.
-
-```yaml
----
-definitions:
-  name: test_package_name
-  section_definitions:
-  - name: MySection
-    base_sections:
-    - nomad.datamodel.data.EntryData
-    quantities:
-    - name: my_quantity
-      type:
-        type_kind: python
-        type_data: str
-data:
-  m_def: "#/definitions/section_definitions/0"
-  my_quantity: test_value
-```
-
-A normal query would return the `my_quantity`.
-
-```json
-// query
-{
-   "entries":{
-      "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-         "archive":{
-            "data":{
-               "m_request":{
-                  "directive":"plain"
-               }
-            }
-         }
-      }
-   }
-}
-// response
-{
-  "entries": {
-    "nBdYMQg4mFQED_q2QrKa8HYcGDyO": {
-      "archive": {
-        "data": {
-          "my_quantity": "test_value"
+  "uploads": {
+    "<project-id>": {
+      "entries": {
+        "m_response": {
+          "pagination": {
+            "next_page_after_value": "<entry-id>"
+          }
+        },
+        "<entry-id>": {
+          "entry_id": "<entry-id>",
+          "mainfile_path": "example.archive.json"
         }
       }
     }
@@ -1035,585 +152,645 @@ A normal query would return the `my_quantity`.
 }
 ```
 
-At the section level, one can use the special token `m_def` to access the corresponding definition.
+### Fetch the next page
 
-```json hl_lines="6-10"
+Look for `next_page_after_value` in the response at
+`uploads/<project-id>/entries/m_response/pagination`. In a successful
+response, an empty page or a missing or `null` `next_page_after_value` means
+there are no more matching entries to fetch. Otherwise, copy the returned
+value into `page_after_value` in the `"pagination"` object in your
+`request.json`, for example:
+
+```json hl_lines="3"
 {
-   "entries":{
-      "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-         "archive":{
-            "data":{
-               "m_def":{
-                  "m_request":{
-                     "directive":"plain"
-                  }
-               },
-               "m_request":{
-                  "directive":"plain"
-               }
-            }
-         }
-      }
-   }
+  "page_size": 5,
+  "page_after_value": "<value-from-response>"
 }
 ```
 
-The response would contain the definition.
+Leave the rest of the request unchanged and send it again. To fetch all
+matching entries, repeat using `next_page_after_value` from each successful
+response. Even the last non-empty page can include this value, so the final
+request may return an empty page.
 
-```json hl_lines="7-27 38-41"
+### Filter project entries
+
+To filter the list of entries, add `"query"` alongside `"pagination"` in
+the entry collection's `"m_request"` object. For example, use
+`"parser_name"` to select entries processed by the VASP parser:
+
+```json hl_lines="2"
 {
-   "uploads":{
-      "rcPhsTllSDSYTxuON7MA-w":{
-         "entries":{
-            "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-               "archive":{
-                  "definitions":{
-                     "section_definitions":[
-                        {
-                           "name":"MySection",
-                           "base_sections":[
-                              "metainfo/nomad.datamodel.data/section_definitions/1"
-                           ],
-                           "quantities":[
-                              {
-                                 "name":"my_quantity",
-                                 "type":{
-                                    "type_kind":"python",
-                                    "type_data":"str"
-                                 },
-                                 "definition_id":"f0c41723ff303e23ad57d2ea032181f1ccf3518c"
-                              }
-                           ],
-                           "definition_id":"c8722ec48248a465c28bd7511ddfad08969b1e9b"
-                        }
-                     ]
-                  }
-               }
-            }
-         }
-      }
-   },
-   "entries":{
-      "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-         "archive":{
-            "data":{
-               "my_quantity":"test_value",
-               "m_def":{
-                  "m_def":"uploads/rcPhsTllSDSYTxuON7MA-w/entries/nBdYMQg4mFQED_q2QrKa8HYcGDyO/archive/definitions/section_definitions/0",
-                  "m_def_id":"c8722ec48248a465c28bd7511ddfad08969b1e9b"
-               }
-            }
-         }
-      }
-   }
+  "query": {"parser_name": ["^parsers/vasp$"]},
+  "pagination": {"page_size": 5}
 }
 ```
 
-The definition of any section can also be deemed as a tree-like structure thus can be traversed.
-By default, three lists: `base_sections`, `sub_sections` and `quantities` will be returned.
-In this particular example, only `base_sections` and `quantities` are non-empty, the other is empty thus skipped.
+This is a case-sensitive regular-expression filter for entries in that
+project, not a query over indexed scientific quantities. For those, use
+`search` as in
+[Find entries by metadata and retrieve selected data](#find-entries-by-metadata-and-retrieve-selected-data).
 
-Just like traversing data tree, it is possible to get whatever information available in the section definition.
-For example, there is a list storing all base sections of the current section, named as `all_base_sections`, one can use the following to get it.
+The supported filters and pagination models are listed in
+[Reference > Graph API > Collection queries and pagination](../../../reference/graph_api.md#collection-queries-and-pagination).
 
-```json hl_lines="10-14"
+## Retrieve selected data for a known entry
+
+To retrieve selected data for an entry you know, start `request.json` with
+the top-level key `"entries"` and put the entry ID under it. Under
+`entries/<entry-id>`, add `"upload"` for project fields or `"archive"` for
+stored archive data. The example uses both, but you can request either on
+its own.
+
+`request.json`:
+
+```json hl_lines="4 8-9"
 {
-   "entries":{
-      "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-         "archive":{
-            "data":{
-               "m_def":{
-                  "m_request":{
-                     "directive":"plain"
-                  },
-                  "all_base_sections":{
-                     "m_request":{
-                        "directive":"plain"
-                     }
-                  }
-               },
-               "m_request":{
-                  "directive":"plain"
-               }
-            }
-         }
+  "entries": {
+    "<entry-id>": {
+      "upload": {
+        "upload_name": "*",
+        "upload_create_time": "*"
+      },
+      "archive": {
+        "metadata": {"entry_id": "*", "mainfile": "*"}
       }
-   }
+    }
+  }
 }
 ```
 
-The response would contain the corresponding list as follows.
-In principle, the default four lists should be sufficient for general usage.
-Advanced users can retrieve rich information with a priori knowledge of the detailed structure of NOMAD metainfo system.
+Under `entries/<entry-id>` in the response, look in `upload` for the project
+name and creation time and in `archive/metadata` for the entry ID and mainfile.
+Example response fragment:
 
-```json hl_lines="25-28"
+```json hl_lines="5-6 10-11"
 {
-   "uploads":{
-      "rcPhsTllSDSYTxuON7MA-w":{
-         "entries":{
-            "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-               "archive":{
-                  "definitions":{
-                     "section_definitions":[
-                        {
-                           "name":"MySection",
-                           "base_sections":[
-                              "metainfo/nomad.datamodel.data/section_definitions/1"
-                           ],
-                           "quantities":[
-                              {
-                                 "name":"my_quantity",
-                                 "type":{
-                                    "type_kind":"python",
-                                    "type_data":"str"
-                                 },
-                                 "definition_id":"f0c41723ff303e23ad57d2ea032181f1ccf3518c"
-                              }
-                           ],
-                           "definition_id":"c8722ec48248a465c28bd7511ddfad08969b1e9b",
-                           "all_base_sections":[
-                              "metainfo/nomad.datamodel.data/section_definitions/0",
-                              "metainfo/nomad.datamodel.data/section_definitions/1"
-                           ]
-                        }
-                     ]
-                  }
-               }
-            }
-         }
+  "entries": {
+    "<entry-id>": {
+      "upload": {
+        "upload_name": "Example project",
+        "upload_create_time": "2026-01-15T12:00:00Z"
+      },
+      "archive": {
+        "metadata": {
+          "entry_id": "<entry-id>",
+          "mainfile": "example.archive.json"
+        }
       }
-   },
-   "entries":{
-      "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-         "archive":{
-            "data":{
-               "my_quantity":"test_value",
-               "m_def":{
-                  "m_def":"uploads/rcPhsTllSDSYTxuON7MA-w/entries/nBdYMQg4mFQED_q2QrKa8HYcGDyO/archive/definitions/section_definitions/0",
-                  "m_def_id":"c8722ec48248a465c28bd7511ddfad08969b1e9b"
-               }
-            }
-         }
-      }
-   }
+    }
+  }
 }
 ```
 
-### Resolve Dependencies
+To select fields deeper in the stored archive, see
+[Retrieve data from an archive section](#retrieve-data-from-an-archive-section).
 
-The definition often contain other definitions, especially in `base_sections`.
-Those are nothing but references to other sections, to further get information of those dependencies, one can use the `resolved` instead of `plain` and use `depth` or `resolve_depth` to control how deep to go.
+To retrieve the entry's creation time, add `"entry_create_time": "*"`
+directly under `entries/<entry-id>` in the request.
+
+For indexed (i.e., searchable) metadata, use `entries/<entry-id>/metadata`
+instead of `entries/<entry-id>/archive/metadata`, which selects metadata from
+the stored archive. See
+[Explanation > Graph API > Search index and stored archives](../../../explanation/graph_api.md#search-index-and-stored-archives).
+
+## Find entries by metadata and retrieve selected data
+
+To find entries by metadata without knowing their IDs, start `request.json`
+with the top-level key `"search"`. You can filter by indexed fields, not by
+arbitrary fields in stored archives.
+
+!!! tip
+    To look up searchable fields, make a separate `POST /apps/search-quantities`
+    request if that endpoint is available. Send
+    `{"pagination": {"page": 1, "page_size": 20}}` to get the first page of the
+    catalog. Each result's `quantity` gives its name or path. If you send a PAT
+    with this request, it needs `apps:read`.
+
+    You can also find matching fields by typing in the **Entries** app's
+    search bar. To turn filters you select in the app into an API query, see
+    [How-to guides > ... > Use the API > Build a query in the GUI](api.md#build-a-query-in-the-gui).
+
+The example below finds public entries in projects created after January 1,
+2025, and returns each project's processing status.
+
+In `search.m_request.query`, set `owner` to `public` and limit the page size
+to two hits. Put the date filter in the `"query"` object inside those search
+settings.
+
+Add the `"*"` key directly under `"search"` to select what to return for each
+hit. Under `"*"`, follow `"entry"` and then `"upload"` to select the project's
+`"process_status"`.
+
+`request.json`:
+
+```json hl_lines="6 10-13"
+{
+  "search": {
+    "m_request": {
+      "query": {
+        "owner": "public",
+        "query": {"upload_create_time": {"gt": "2025-01-01"}},
+        "pagination": {"page_size": 2}
+      }
+    },
+    "*": {
+      "entry": {
+        "upload": {
+          "process_status": "*"
+        }
+      }
+    }
+  }
+}
+```
+
+Look for `process_status` under `search/<entry-id>/entry/upload` in the
+response.
+Example response fragment showing one hit and the next-page value (IDs and
+values vary):
+
+```json hl_lines="5 10"
+{
+  "search": {
+    "m_response": {
+      "pagination": {
+        "next_page_after_value": "<next-page-value>"
+      }
+    },
+    "<entry-id>": {
+      "entry": {
+        "upload": {"process_status": "SUCCESS"}
+      }
+    }
+  }
+}
+```
+
+To include non-public entries your account can access, [authenticate the
+request](#before-you-begin) and set `owner` to `visible` instead. To search
+by a different field, replace the `upload_create_time` filter in
+`search.m_request.query.query` with a filter on a field indexed on your
+deployment. For filter syntax, see
+[Reference > REST API > Entry queries](../../../reference/api.md#entry-queries).
+
+### Fetch the next search page
+
+If `next_page_after_value` under `search/m_response/pagination` has a value,
+copy it unchanged to `search.m_request.query.pagination.page_after_value`
+in `request.json`.
+Leave the other settings unchanged and send the request again. See
+[Fetch the next page](#fetch-the-next-page) for when to stop.
+
+For search-specific pagination settings, see
+[Reference > Graph API > Search-index queries](../../../reference/graph_api.md#search-index-queries).
+
+## Retrieve data from an archive section
+
+To retrieve a quantity from a stored archive, start `request.json` with the
+top-level key `"entries"`. Add `"archive"` under `entries/<entry-id>` and nest
+the section and quantity names under `"archive"`. Use names from the entry's
+schema. For the top-level archive sections, see
+[Explanation > Data structure > Archives](../../../explanation/data.md#archives).
+
+The example below retrieves the name of the second workflow input from a
+public entry on NOMAD Central. If you haven't already, set `NOMAD_API_URL`
+to the NOMAD Central base URL shown in [Before you begin](#before-you-begin).
+Under `"workflow2"`, add `"inputs[1]"` to select the second input (positions
+start at zero), then set `"name": "*"` inside it.
+
+`request.json`:
+
+```json hl_lines="5-6"
+{
+  "entries": {
+    "x36WdKPMctUOkjXMyV8oQq2zWcSx": {
+      "archive": {
+        "workflow2": {
+          "inputs[1]": {"name": "*"}
+        }
+      }
+    }
+  }
+}
+```
+
+Look under `entries/<entry-id>/archive/workflow2/inputs` in the response.
+The list keeps its original positions: `null` at position 0 means the first
+input wasn't requested. Response fragment:
+
+```json hl_lines="6"
+{
+  "entries": {
+    "x36WdKPMctUOkjXMyV8oQq2zWcSx": {
+      "archive": {
+        "workflow2": {
+          "inputs": [null, {"name": "Workflow method"}]
+        }
+      }
+    }
+  }
+}
+```
+
+Replace `"inputs[1]"` with `"inputs[0:1]"` to request the names of the first
+two inputs. The end position is inclusive, so this selects positions 0 and 1.
+For more list options, see
+[Reference > Graph API > List indices and pagination](../../../reference/graph_api.md#list-indices-and-pagination).
+
+To execute the request on another entry, replace the entry ID and, if needed,
+change the section, list position, or quantity to match its archive.
+
+For complete archives or bulk retrieval, see
+[How-to guides > ... > Download data > Download processed data matching a query](download.md#download-processed-data-matching-a-query)
+or {{ nav_link("howto/manage/program/archive_query.md", breadcrumb=True) }}.
+
+## Inspect an unfamiliar or large archive
+
+If you don't know which sections to request, inspect the archive's structure
+before retrieving its values. Start `request.json` with the top-level key
+`"entries"` and add `"archive"` under `entries/<entry-id>`. Put `"m_request"`
+under `"archive"` to inspect the archive, or under a section to inspect only
+that part of it. Set `"include_quantities": false` to omit quantity values
+and `"include_label_quantities": true` to keep labels where available.
+
+The example below inspects `"workflow2"` for a public entry on NOMAD Central.
+If needed, set `NOMAD_API_URL` to the NOMAD Central base URL shown in
+[Before you begin](#before-you-begin).
+
+`request.json`:
 
 ```json hl_lines="8-9"
 {
-   "entries":{
-      "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-         "archive":{
-            "data":{
-               "m_def":{
-                  "m_request":{
-                     "directive":"resolved",
-                     "depth":1
-                  }
-               },
-               "m_request":{
-                  "directive":"plain"
-               }
-            }
-         }
+  "entries": {
+    "x36WdKPMctUOkjXMyV8oQq2zWcSx": {
+      "archive": {
+        "workflow2": {
+          "m_request": {
+            "directive": "plain",
+            "include_quantities": false,
+            "include_label_quantities": true
+          }
+        }
       }
-   }
+    }
+  }
 }
 ```
 
-The response resolves one level deep and returns, as a result, `EntryData` is returned under the path `metainfo/nomad.datamodel.data/section_definitions/1`.
-But it's dependency `metainfo/nomad.datamodel.data/section_definitions/0` is not returned.
+Look under `entries/<entry-id>/archive/workflow2/inputs` in the response.
+Use the names to tell the inputs apart. Response fragment:
 
-```json hl_lines="12 36-44"
+```json hl_lines="6-9"
 {
-   "uploads":{
-      "rcPhsTllSDSYTxuON7MA-w":{
-         "entries":{
-            "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-               "archive":{
-                  "definitions":{
-                     "section_definitions":[
-                        {
-                           "name":"MySection",
-                           "base_sections":[
-                              "metainfo/nomad.datamodel.data/section_definitions/1"
-                           ],
-                           "quantities":[
-                              {
-                                 "name":"my_quantity",
-                                 "type":{
-                                    "type_kind":"python",
-                                    "type_data":"str"
-                                 },
-                                 "definition_id":"f0c41723ff303e23ad57d2ea032181f1ccf3518c"
-                              }
-                           ],
-                           "definition_id":"c8722ec48248a465c28bd7511ddfad08969b1e9b"
-                        }
-                     ]
-                  }
-               }
-            }
-         }
+  "entries": {
+    "x36WdKPMctUOkjXMyV8oQq2zWcSx": {
+      "archive": {
+        "workflow2": {
+          "inputs": [
+            {"name": "Input system"},
+            {"name": "Workflow method"}
+          ]
+        }
       }
-   },
-   "metainfo":{
-      "nomad.datamodel.data":{
-         "section_definitions":[
+    }
+  }
+}
+```
+
+Use the input's position to select the fields you need, as in
+[Retrieve data from an archive section](#retrieve-data-from-an-archive-section).
+To execute the request on another entry, replace the entry ID and put
+`"m_request"` under the section you want to inspect in that entry's archive.
+
+**Related pages:** [Reference > Graph API > Archive selection and limits](../../../reference/graph_api.md#archive-selection-and-limits).
+
+## Retrieve the schema definition for an archive section
+
+To check a quantity's type or unit, retrieve the definition of its archive
+section. Start `request.json` with the top-level key `"entries"`, then add
+`"archive"` under `entries/<entry-id>`. Add `"m_def"` under the section you
+want to inspect, then set `"directive": "plain"` in `m_def.m_request`.
+
+The example below retrieves the definition for the second workflow input of
+a public NOMAD Central entry. If needed, set `NOMAD_API_URL` to the NOMAD
+Central base URL shown in [Before you begin](#before-you-begin).
+
+`request.json`:
+
+```json hl_lines="6-9"
+{
+  "entries": {
+    "x36WdKPMctUOkjXMyV8oQq2zWcSx": {
+      "archive": {
+        "workflow2": {
+          "inputs[1]": {
+            "m_def": {
+              "m_request": {"directive": "plain"}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+Look under `entries/<entry-id>/archive/workflow2/inputs/1/m_def` in the
+response. The `m_def` field inside that object gives the path to the section
+definition. Follow it from the top level of the same response. Here, the path
+ends in `section_definitions/0`: the first item in that list is `Link`, the
+schema name for the workflow input. For other sections, follow the path
+NOMAD returns.
+
+In the definition's `quantities` list, find the item named `section`.
+`"type_kind": "reference"` means the `section` field points to another
+archive section.
+
+Response fragment showing the pointer and the definition it points to:
+
+```json hl_lines="10 25"
+{
+  "entries": {
+    "x36WdKPMctUOkjXMyV8oQq2zWcSx": {
+      "archive": {
+        "workflow2": {
+          "inputs": [
             null,
             {
-               "name":"EntryData",
-               "description":"An empty base section definition. This can be used to add new top-level sections to an entry.",
-               "base_sections":[
-                  "metainfo/nomad.datamodel.data/section_definitions/0"
-               ],
-               "definition_id":"486f476f18785f5f4bcbac10db7304d7de35636b"
+              "m_def": {
+                "m_def": "metainfo/nomad.datamodel.metainfo.workflow/section_definitions/0"
+              }
             }
-         ]
+          ]
+        }
       }
-   },
-   "entries":{
-      "nBdYMQg4mFQED_q2QrKa8HYcGDyO":{
-         "archive":{
-            "data":{
-               "my_quantity":"test_value",
-               "m_def":{
-                  "m_def":"uploads/rcPhsTllSDSYTxuON7MA-w/entries/nBdYMQg4mFQED_q2QrKa8HYcGDyO/archive/definitions/section_definitions/0",
-                  "m_def_id":"c8722ec48248a465c28bd7511ddfad08969b1e9b"
-               }
-            }
-         }
-      }
-   }
+    }
+  },
+  "metainfo": {
+    "nomad.datamodel.metainfo.workflow": {
+      "section_definitions": [
+        {
+          "name": "Link",
+          "quantities": [
+            {"name": "name"},
+            {"name": "section", "type": {"type_kind": "reference"}}
+          ]
+        }
+      ]
+    }
+  }
 }
 ```
 
-### Useful Settings
+To execute the request on another entry, replace the entry ID, choose a
+section in its archive, and put `"m_def"` under that section. To retrieve
+the data a reference field points to, see
+[Follow an archive reference](#follow-an-archive-reference).
 
-The `include` and `exclude` patterns can also be used in fetching definitions, however, they now apply to package names.
+**Related pages:** [Reference > Graph API > Definition options](../../../reference/graph_api.md#definition-options)
+for following related definitions and exporting a package;
+[Reference > Graph API > Registered schema packages](../../../reference/graph_api.md#registered-schema-packages)
+for looking up a package by name with `metainfo`.
 
-There is a flag `export_whole_package` that can be set to true under any section so that the corresponding package (that contains the target section) will be exported as a whole.
-This could be convenient in some use cases.
+## Follow an archive reference
 
-## Miscellaneous Functionalities
+An archive reference points to data elsewhere in the same archive or in
+another entry's archive. Resolve the reference to request the linked data
+in the same response.
 
-Apart from the core functionalities that cover MongoDB database and archive data, there are additional resources that can be fetched.
+Start `request.json` with the top-level key `"entries"` and add `"archive"`
+under `entries/<entry-id>`. On the reference field, set
+`"directive": "resolved"` in `"m_request"`. Set `"resolve_depth": 1` to follow
+one reference per path.
 
-### User Information
+This example follows the reference at `workflow2/inputs[0]/section`. To
+execute the request on your entry, replace `<entry-id>` and adjust the path
+if the reference is elsewhere in its archive.
 
-All data are associated with the corresponding users, uploads, entries, datasets, etc. are connected to a user node.
-Accordingly, the special token `users` can be used to fetch user information.
-Just like uploads and entries, a user ID needs to be specified.
+`request.json`:
 
-For example, to fetch the user information of a user with ID `57aaf068-cdd0-43c1-be51-99e0d425c131`, one can use the query:
+```json hl_lines="6 8"
+{
+  "entries": {
+    "<entry-id>": {
+      "archive": {
+        "workflow2": {
+          "inputs[0]": {
+            "section": {
+              "m_request": {"directive": "resolved", "resolve_depth": 1}
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+Look under `entries/<entry-id>/archive/workflow2/inputs/0` for the path in
+`section`. Follow that path from the top-level `uploads` key to find the
+referenced data in the same response. In this example, the path ends in
+`outputs/0`, the first output of that workflow. Example response fragment:
+
+```json hl_lines="7 19"
+{
+  "entries": {
+    "<entry-id>": {
+      "archive": {
+        "workflow2": {
+          "inputs": [
+            {"section": "uploads/<project-id>/entries/<entry-id>/archive/workflow2/outputs/0"}
+          ]
+        }
+      }
+    }
+  },
+  "uploads": {
+    "<project-id>": {
+      "entries": {
+        "<entry-id>": {
+          "archive": {
+            "workflow2": {
+              "outputs": [{"name": "Example output"}]
+            }
+          }
+        }
+      }
+    }
+  }
+}
+```
+
+If the path is rewritten but its target is absent or `null`, check `m_errors`
+in the response. A rewritten path does not guarantee that the linked data was
+returned.
+
+**Related pages:** [Explanation > Graph API > Resolving archive references](../../../explanation/graph_api.md#resolving-archive-references);
+[Reference > Graph API > Archive references](../../../reference/graph_api.md#archive-references).
+
+## Inspect the files associated with an entry
+
+To inspect an entry's mainfile without downloading it, start `request.json`
+with the top-level key `"entries"`. Add `"mainfile"` under `entries/<entry-id>`
+to select the raw file NOMAD starts from when processing that entry.
+
+`request.json`:
 
 ```json hl_lines="3"
 {
-   "users":{
-      "57aaf068-cdd0-43c1-be51-99e0d425c131":{
-         "m_request":{
-            "directive":"plain"
-         }
-      }
-   }
+  "entries": {
+    "<entry-id>": {"mainfile": "*"}
+  }
 }
 ```
 
-This will return the response (some fields are omitted):
+Look under `entries/<entry-id>/mainfile` in the response. The key is the
+file's path relative to the project root. Under that key, `path`, `size`
+in bytes, and `m_is` describe the file. Example response fragment for a
+mainfile at the project root:
 
-```json
+```json hl_lines="4-8"
 {
-   "users":{
-      "57aaf068-cdd0-43c1-be51-99e0d425c131":{
-         "name":"Theodore Chang",
-         "affiliation":"Humboldt-Universität zu Berlin",
-         "user_id":"57aaf068-cdd0-43c1-be51-99e0d425c131",
-         "created":"2022-02-12T22:14:25.151000+00:00",
-         "is_admin":false,
-         "is_oasis_admin":false
+  "entries": {
+    "<entry-id>": {
+      "mainfile": {
+        "example.archive.json": {
+          "path": "example.archive.json",
+          "size": 123,
+          "m_is": "File"
+        }
       }
-   }
+    }
+  }
 }
 ```
 
-To retrieve your own user information, you can use the special token `me`, assuming you are logged in.
-Thus, the above query is equivalent to the following if `57aaf068-cdd0-43c1-be51-99e0d425c131` is the user ID of the currently logged in user:
+To list a project directory, see
+[List files in a project directory](#list-files-in-a-project-directory).
+To download the files themselves, follow
+{{ nav_link("howto/manage/program/download.md", breadcrumb=True) }}.
 
-```json hl_lines="3"
+## List files in a project directory
+
+To list files and subdirectories without downloading them, start
+`request.json` with the top-level key `"uploads"`. Add `"files"` under
+`uploads/<project-id>` and nest the directory names under `"files"`. Add
+`"m_request"` under the directory you want to list. Set `"depth": 1` to
+list only its immediate contents.
+
+The example below lists `water/lambda-00` in a public NOMAD Central project.
+If needed, set `NOMAD_API_URL` to the NOMAD Central base URL shown in
+[Before you begin](#before-you-begin).
+
+`request.json`:
+
+```json hl_lines="4-10"
 {
-   "users":{
-      "me":{
-         "m_request":{
-            "directive":"plain"
-         }
+  "uploads": {
+    "RzWMitKESo2dQmuE6uQB-Q": {
+      "files": {
+        "water": {
+          "lambda-00": {
+            "m_request": {
+              "directive": "plain",
+              "depth": 1,
+              "pagination": {"page": 1, "page_size": 2}
+            }
+          }
+        }
       }
-   }
+    }
+  }
 }
 ```
 
-Starting from the user information, it is possible to navigate to other resources (nodes).
-For example, the following query will list all uploads of the currently logged in user:
+Look under `uploads/<project-id>/files/water/lambda-00` in the response.
+The file names are keys, and `m_response.pagination` tells you which page
+was returned. Response fragment:
 
-```json hl_lines="4"
+```json hl_lines="8-11"
 {
-   "users":{
-      "me":{
-         "uploads":{ "m_request":{ "directive":"plain" } }
+  "uploads": {
+    "RzWMitKESo2dQmuE6uQB-Q": {
+      "files": {
+        "water": {
+          "lambda-00": {
+            "m_response": {
+              "pagination": {"page": 1, "page_size": 2}
+            },
+            "production.cpt": {"path": "water/lambda-00/production.cpt", "size": 11732, "m_is": "File"},
+            "production.edr": {"path": "water/lambda-00/production.edr", "size": 70216, "m_is": "File"}
+          }
+        }
       }
-   }
+    }
+  }
 }
 ```
 
-The response, a plain list of upload IDs, will look something like:
+Directory listings use page numbers, starting at 1. To fetch the next page,
+change `"page": 1` to `"page": 2` in the request and keep `"page_size"`
+unchanged.
 
-```json
+To execute the request on another project, replace the project ID and change
+the directory names to match its file tree. To list the project root, put
+`"m_request"` directly under `"files"`.
+
+**Related pages:** [Reference > Graph API > Directory listings](../../../reference/graph_api.md#directory-listings)
+for sorting and filtering; {{ nav_link("howto/manage/program/download.md", breadcrumb=True) }}
+for downloading file contents.
+
+## List projects associated with your account
+
+To find project IDs associated with your account,
+[set up a PAT with `graph:read`](#before-you-begin). Start `request.json`
+with the top-level key `"users"` and add `"me"` to select the account
+identified by the PAT. Under `users/me`, add `"uploads"` and use the `"*"`
+key to request the name of each project on the page.
+
+`request.json`:
+
+```json hl_lines="3-6"
 {
   "users": {
     "me": {
       "uploads": {
-        "mBMHmsQuSgmgBuBlqaV5fQ": "mBMHmsQuSgmgBuBlqaV5fQ",
-        "G7SMnJwZS5ajTT3eBROM-A": "G7SMnJwZS5ajTT3eBROM-A",
-        "nMwp7V9cQJCZoCkA6Op8xg": "nMwp7V9cQJCZoCkA6Op8xg"
+        "m_request": {"pagination": {"page_size": 5}},
+        "*": {"upload_name": "*"}
       }
     }
   }
 }
 ```
 
-One can retrieve specific data from each upload by navigating to the corresponding upload. This could be done in a second request using the retrieved upload IDs or, more efficiently, in the initial request with the wildcard `*`:
+Send the request with the [PAT authorization header](#how-to-send-the-request-for-each-task).
+The request returns one page of up to five projects you own or that are
+shared with you, directly or through a group. Look under `users/me/uploads`
+in the response: each project is keyed by its ID. Example response fragment:
 
-```json hl_lines="5-7"
+```json hl_lines="5"
 {
-   "users":{
-      "me":{
-         "uploads":{
-            "*":{
-               "upload_create_time":{ "m_request":{ "directive":"plain" } }
-            }
-         }
+  "users": {
+    "me": {
+      "uploads": {
+        "<project-id>": {"upload_name": "Example project"}
       }
-   }
+    }
+  }
 }
 ```
 
-The response will contain the creation time of all uploads of the currently logged in user:
+Use a project ID from the response to
+[retrieve the project's name and creation time](#retrieve-a-projects-name-and-creation-time)
+or [retrieve its entries](graph_api.md#list-entries-in-a-project).
 
-```json
-{
-   "users":{
-      "me":{
-         "uploads":{
-            "mBMHmsQuSgmgBuBlqaV5fQ":{
-               "upload_create_time":"2025-06-18T01:23:15.276000"
-            },
-            "G7SMnJwZS5ajTT3eBROM-A":{
-               "upload_create_time":"2025-06-23T15:37:14.401000"
-            },
-            "nMwp7V9cQJCZoCkA6Op8xg":{
-               "upload_create_time":"2025-06-23T16:07:53.100000"
-            }
-         }
-      }
-   }
-}
-```
+**Related pages:** [Reference > Graph API > Resources and traversal keys](../../../reference/graph_api.md#resources-and-traversal-keys).
 
-### Elasticsearch Metadata
+## Related pages
 
-Some of the entry metadata is also stored in Elasticsearch indices.
-They are similar to the metadata in the MongoDB database, but with more information.
-To fetch data from the Elasticsearch index, one can use the special token `search`.
-The top-level request configuration also supports the `query` field.
-This `query` field shall take a valid `Metadata` query object (which itself also contains a `query` field), see the endpoint `/entries/query` on the [NOMAD API Dashboard](https://nomad-lab.eu/backend/api/v1/extensions/docs){:target="_blank" rel="noopener"} for more details.
-
-The following query fetches all entries created since 2025 that are visible to the logged in user:
-
-```json hl_lines="5-8"
-{
-   "search":{
-      "m_request":{
-         "query":{
-            "owner":"all",
-            "query":{
-               "upload_create_time":{ "gt":"2025-01-01" }
-            }
-         }
-      }
-   }
-}
-```
-
-Each record will be returned as entry metadata (not shown here), from which one can navigate to the corresponding entry (MongoDB document) and get more information, or further navigate to the archive, etc.
-
-As a more complex example, the following query first queries the Elasticsearch for the same list of entries then, for each hit, further fetches the `entry_create_time` from the MongoDB database via the `entry` special token.
-
-```json hl_lines="11-19"
-{
-   "search":{
-      "m_request":{
-         "query":{
-            "owner":"all",
-            "query":{
-               "upload_create_time":{ "gt":"2025-01-01" }
-            }
-         }
-      },
-      "*":{
-         "entry":{
-            "entry_create_time":{
-               "m_request":{
-                  "directive":"plain"
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-The corresponding response will look like:
-
-```json
-{
-   "search":{
-      "m_response":{
-         "include":[ "*" ],
-         "query":{
-            "owner":"all",
-            "query":{
-               "upload_create_time":{ "gt":"2025-01-01" }
-            },
-            "aggregations":{}
-         },
-         "pagination":{
-            "page_size":10,
-            "order_by":"entry_id",
-            "order":"asc",
-            "page_after_value":null,
-            "page":1,
-            "page_offset":null,
-            "total":37,
-            "next_page_after_value":"HcLSOzI89sGMCgYnhhfztI4Z1qxY",
-            "page_url":null,
-            "next_page_url":null,
-            "prev_page_url":null,
-            "first_page_url":null
-         }
-      },
-      "-L073PFe_PxW90kci4UwxMgUO20O":{ "entry":{ "entry_create_time":"2025-06-23T16:34:50.684000" } },
-      "3LGsPbtrFaiUHp_pG-j9WxLa24Gc":{ "entry":{ "entry_create_time":"2025-06-23T16:07:56.530000" } },
-      "6EMY3osB1O7izLHlh1dXtoZYn0Ms":{ "entry":{ "entry_create_time":"2025-06-23T15:37:17.793000" } },
-      "75dfpDPLnWz9k35aUBLuUb0StWz9":{ "entry":{ "entry_create_time":"2025-06-23T16:34:50.287000" } },
-      "7YRYJDKWSNCTK5CRsBI-oopL0iep":{ "entry":{ "entry_create_time":"2025-06-23T16:07:56.256000" } },
-      "8eYh9XB_vbKHMK8m_N7DK1U0dBlC":{ "entry":{ "entry_create_time":"2025-06-23T16:34:50.231000" } },
-      "9OpqgAwjqWzr0URSnsRywqm1S52Q":{ "entry":{ "entry_create_time":"2025-06-23T16:07:56.586000" } },
-      "AV12t0vir9EyCHNrmnXTlpROy5rz":{ "entry":{ "entry_create_time":"2025-06-23T16:34:50.060000" } },
-      "FeuWgNCZ_YCevhwQyR-k5RJ1_uuY":{ "entry":{ "entry_create_time":"2025-06-18T01:23:16.343000" } },
-      "HcLSOzI89sGMCgYnhhfztI4Z1qxY":{ "entry":{ "entry_create_time":"2025-06-23T16:07:56.364000" } }
-   }
-}
-```
-
-Note that when a `query` field is provided, it will be returned in the `m_response` field.
-Also, the `pagination` field will always be returned, even if not specified in the request.
-
-!!! tip
-    Some fields are stored in both the MongoDB database and the Elasticsearch index. In this case, they can be fetched more directly from Elasticsearch.
-    However, if the request needs to access an archive, the `entry -> archive` path must be used if starting from `search`.
-
-### Listing File Information
-
-As each entry corresponds to a main file, and each upload corresponds to a folder, the graph API also provides a convenient way to fetch file information, similar to the `ls` command in Linux.
-There are two ways to access the file system.
-
-1. Inside an upload, using the token `files`.
-2. Inside an entry, using the token `mainfile`.
-
-For example, the following query uses the `mainfile` token to fetch the file information:
-
-```json hl_lines="13"
-{
-   "search":{
-      "m_request":{
-         "query":{
-            "owner":"all",
-            "query":{ "upload_create_time":{ "gt":"2025-01-01" } },
-            "pagination":{ "page_size":1 }
-         }
-      },
-      "*":{
-         "entry":{
-            "entry_create_time":{ "m_request":{ "directive":"plain" } },
-            "mainfile":{ "m_request":{ "directive":"plain" } }
-         }
-      }
-   }
-}
-```
-
-In the response, we see that the entry `-L073PFe_PxW90kci4UwxMgUO20O` has the corresponding main file `OUTCAR_K_nm_5`, which has a size of `47862593` bytes:
-
-```json hl_lines="32-48"
-{
-   "search":{
-      "m_response":{
-         "include":[ "*" ],
-         "query":{
-            "owner":"all",
-            "query":{ "upload_create_time":{ "gt":"2025-01-01" } },
-            "pagination":{
-               "page_size":1,
-               "order":"asc"
-            },
-            "aggregations":{}
-         },
-         "pagination":{
-            "page_size":1,
-            "order_by":"entry_id",
-            "order":"asc",
-            "page_after_value":null,
-            "page":null,
-            "page_offset":null,
-            "total":37,
-            "next_page_after_value":"-L073PFe_PxW90kci4UwxMgUO20O",
-            "page_url":null,
-            "next_page_url":null,
-            "prev_page_url":null,
-            "first_page_url":null
-         }
-      },
-      "-L073PFe_PxW90kci4UwxMgUO20O":{
-         "entry":{
-            "entry_create_time":"2025-06-23T16:34:50.684000",
-            "mainfile":{
-               "OUTCAR_K_nm_5":{
-                  "m_response":{
-                     "directive":"plain",
-                     "include":[ "*" ],
-                     "pagination":{
-                        "page":1,
-                        "page_size":10,
-                        "order":"asc",
-                        "total":1
-                     }
-                  },
-                  "path":"OUTCAR_K_nm_5",
-                  "size":47862593,
-                  "m_is":"File"
-               }
-            }
-         }
-      }
-   }
-}
-```
-
-<!-- TODO combine with previous pagination comment -->
-??? note "Pagination for File Information"
-    The file information listing is always paginated.
-    This is particularly useful when listing files in an upload, as there can be many files.
+- {{ nav_link("explanation/graph_api.md", breadcrumb=True) }} — data sources, traversal, and response assembly.
+- {{ nav_link("reference/graph_api.md", breadcrumb=True) }} — resources, selectors, filters, references, definitions, and errors.
+- {{ nav_link("howto/manage/program/api.md", breadcrumb=True) }} — direct REST requests without graph traversal.
+- {{ nav_link("howto/manage/program/archive_query.md", breadcrumb=True) }} — bulk archive retrieval and schema-aware Python objects.
+- {{ nav_link("reference/archive_query.md", breadcrumb=True) }} — `ArchiveQuery` options and behavior.
